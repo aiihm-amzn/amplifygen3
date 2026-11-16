@@ -37,6 +37,9 @@
     "!**/*.test.*",
     "!dist/scripts/**"
   ],
+  "publishConfig": {
+    "access": "restricted"
+  },
   "scripts": {
     "clean": "rm -rf dist && rm -rf node_modules",
     "build": "tsc && node dist/scripts/esbuild-bundle.js",

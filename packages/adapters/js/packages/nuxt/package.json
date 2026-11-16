@@ -41,6 +41,9 @@
     "NOTICE",
     "!**/*.test.*"
   ],
+  "publishConfig": {
+    "access": "restricted"
+  },
   "scripts": {
     "clean": "rm -rf dist && rm -rf node_modules",
     "build": "tsc",
