@@ -55,6 +55,9 @@
     "NOTICE",
     "!**/*.test.*"
   ],
+  "publishConfig": {
+    "access": "restricted"
+  },
   "scripts": {
     "clean": "rm -rf dist && rm -rf node_modules",
     "build": "tsc -p tsconfig.esm.json && tsc -p tsconfig.cjs.json && echo '{\"type\":\"commonjs\"}' > dist/cjs/package.json && node scripts/copy-wasm.mjs",
