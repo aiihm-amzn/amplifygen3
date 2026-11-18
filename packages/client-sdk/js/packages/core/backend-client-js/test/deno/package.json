@@ -1,0 +1,7 @@
+{
+  "name": "test-deno",
+  "private": true,
+  "scripts": {
+    "test": "node run-deno-test.js integration.test.ts"
+  }
+}

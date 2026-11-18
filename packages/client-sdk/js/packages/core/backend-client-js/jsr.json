@@ -1,0 +1,10 @@
+{
+  "name": "@aws-amplifygen3/backend-client-js",
+  "version": "0.0.0-automated",
+  "license": "Apache-2.0",
+  "exports": {
+    ".": "./src/index.ts",
+    "./cors": "./src/cors.ts"
+  },
+  "exclude": ["examples"]
+}

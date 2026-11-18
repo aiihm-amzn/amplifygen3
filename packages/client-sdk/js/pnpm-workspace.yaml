@@ -1,0 +1,106 @@
+packages:
+  - 'packages/core/*'
+  - 'packages/core/auth-js/example/react'
+  - 'packages/core/db-js/examples'
+
+# Shared tooling versions referenced as `catalog:` in per-package devDependencies.
+# Keep aligned with the root devDependencies entries.
+catalog:
+  typescript: ~5.8.3
+  tsdown: ^0.18.0
+  '@types/node': 20.19.9
+  vitest: 4.1.6
+  '@vitest/coverage-v8': 4.1.6
+  tsd: ^0.33.0
+  '@arethetypeswrong/cli': ^0.18.2
+  prettier: ^3.6.2
+
+# Dependency version overrides applied across the whole workspace.
+overrides:
+  # 0.2.38 was published without dist/ (import fails); 0.2.39 republished the
+  # working 0.2.37. See https://github.com/Gugustinette/unrun/issues/20.
+  unrun: '>=0.2.39 <0.3.0'
+  # Avoid the libvips advisory (GHSA-f88m-g3jw-g9cj) in sharp <0.35.0, plus the
+  # dependency-CVE findings against 0.35.3 and 0.35.4 (GHSA-wq5f-xc86-pv6w, fixed
+  # in 0.35.5).
+  sharp: '>=0.35.5'
+  # Avoid the sourceMappingURL advisories in postcss: file-read
+  # (GHSA-6g55-p6wh-862q, fixed in 8.5.12) and the follow-up path traversal
+  # (GHSA-r28c-9q8g-f849, fixed in 8.5.18); next pins the old 8.4.31
+  # transitively (next arrives as better-auth's peer).
+  postcss: '>=8.5.18'
+  # Avoid the sourceMappingURL file-read advisory (GHSA-4x5r-pxfx-6jf8) in
+  # @babel/core <=7.29.0; reached via next>styled-jsx.
+  # (No 7.29.1 was ever published; 7.29.7 is the first fixed 7.x release.)
+  '@babel/core': '>=7.29.1 <8'
+  # Dependency-CVE remediation (DependencyRadar/AppSec findings, ticket
+  # V2369190820). All transitive; each override is bounded to the flagged major so
+  # a patched version is pulled without a cross-major jump. js-yaml and
+  # brace-expansion have several majors coexisting in the tree, and later scans
+  # flagged more of them, so each major is pinned with its own major-scoped entry.
+  fast-uri: '>=3.1.6 <4'
+  ip-address: '>=10.3.1 <11'
+  ws: '>=8.21.0 <9'
+  nanoid: '>=3.3.18 <4'
+  axios: '>=1.18.0 <2'
+  fflate: '>=0.8.3 <0.9'
+  browserslist: '>=4.28.7 <5'
+  linkify-it: '>=5.0.2 <6'
+  form-data: '>=4.0.6 <5'
+  baseline-browser-mapping: '>=2.11.0 <3'
+  next: '>=16.3.8 <17'
+  'brace-expansion@1': '>=1.1.20 <2'
+  'brace-expansion@2': '>=2.1.6 <3'
+  'brace-expansion@5': '>=5.0.11 <6'
+  smol-toml: '>=1.7.1 <2'
+  'js-yaml@3': '>=3.15.2 <4'
+  'js-yaml@4': '>=4.3.2 <5'
+  qs: '>=6.16.0 <7'
+  handlebars: '>=4.7.10 <5'
+  source-map-js: '>=1.2.2 <2'
+  follow-redirects: '>=1.16.2 <2'
+  # Cross-major: every minimatch below 11.0.1 carries CVE-2026-118764, and 11.x is a rewrite
+  # that drops makeRe, AST and Minimatch#matchOne. Its consumers here (the ESLint toolchains
+  # and typescript-estree) use only APIs 11.x keeps.
+  minimatch: '>=11.0.1 <12'
+  markdown-it: '>=14.3.3 <15'
+  # zod 3.25.76 is reached only via eslint-plugin-react-hooks and zod-validation-error,
+  # which both accept ^3.25.0 || ^4.0.0, so it folds into the fixed 4.x.
+  zod: '>=4.6.6 <5'
+  # Cross-major: uuid 8 is reached only via sequelize in the private, typecheck-only
+  # db-js-examples package, and the only fixed release (11.1.1) is a new major.
+  'uuid@8': '>=11.1.1 <12'
+  # typeorm (only in the private, typecheck-only db-js-examples package) declares ts-node as an
+  # optional peer, which pnpm keeps installing once it is in the lock; ts-node pulls in @swc/core
+  # and its install script. Nothing here runs ts-node.
+  ts-node: '-'
+
+# Resolver / layout
+preferWorkspacePackages: true # prefer the in-tree version over the registry when both satisfy
+
+minimumReleaseAge: 10080 # 7 days
+minimumReleaseAgeExclude:
+  - '@supabase/*'
+  - supabase # first-party Supabase CLI
+blockExoticSubdeps: true
+
+# Allowlist of packages permitted to run install scripts (preinstall/install/postinstall).
+# Default-deny: only flip to `true` after auditing the publisher AND confirming the
+# postinstall is load-bearing (no JS/WASM fallback, no separate CLI install step).
+allowBuilds:
+  # Required — these do not function without their postinstall:
+  esbuild: true # vite/vitest depend on the esbuild native binary
+  supabase: false # no install script to run; the CLI binary used by the auth/postgrest
+  # tests arrives via optionalDependencies (@supabase/cli-<platform>), which allowBuilds
+  # does not gate — verified present and runnable after `pnpm run release`
+
+  # Not allowed — has a working fallback or is installed explicitly elsewhere:
+  cpu-features: false # ssh2 falls back to pure-JS impl; testcontainers still works
+  sharp: false # only pulled by next 16 (better-auth's peer); next falls back to its built-in resizer
+  ssh2: false # transitive via testcontainers; native bindings are an optional perf optimization
+  unrs-resolver: false # eslint-import-resolver-typescript has a WASM/JS fallback
+
+pmOnFail: ignore
+
+# Match npm workspaces: prefer local packages over the registry
+linkWorkspacePackages: true

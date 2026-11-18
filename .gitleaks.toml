@@ -27,13 +27,16 @@ regex = '''\b\d{12}\b'''
 [rules.allowlist]
 # Timestamps and large counters in lockfiles and test fixtures.
 paths = ['''package-lock\.json$''', '''\.snap$''']
+# The account ids AWS documentation reserves for examples.
+regexes = ['''^(111122223333|123456789012)$''']
 
 [[rules]]
 id = "sso-session-cookie"
 description = "Single sign-on session cookie"
 regex = '''(?i)session=[A-Za-z0-9._-]{40,}'''
 
-[allowlist]
+[[allowlists]]
+description = "Build output, dependencies and test vectors"
 paths = [
   '''(^|/)node_modules/''',
   '''(^|/)dist/''',
@@ -41,3 +44,16 @@ paths = [
 ]
 # RFC 6455's example Sec-WebSocket-Key ("the sample nonce"), used by a test.
 regexes = ['''dGhlIHNhbXBsZSBub25jZQ==''']
+
+# Client SDK fixtures: dummy publishable keys in tests, and the local
+# gateway's documented placeholder credentials.
+[[allowlists]]
+description = "Client SDK placeholder keys and credentials"
+targetRules = ["generic-api-key", "curl-auth-user"]
+regexes = ['''^hpk_v1\.(abc\.def|test123|publishable)$''', '''^"?local:local"?$''']
+
+# An anonymous-session JWT for a placeholder project, decoded by a unit test.
+[[allowlists]]
+description = "auth-js JWT decode fixture"
+targetRules = ["jwt"]
+paths = ['''packages/client-sdk/js/packages/core/auth-js/test/helpers\.test\.ts$''']

@@ -1,0 +1,266 @@
+'use strict'
+/**
+ * Packs the publishable SDK packages into registry-ready npm tarballs under
+ * build/registry-tarballs/, already carrying the versions they are published
+ * under, so a registry only has to upload them as-is. Each is published under
+ * its workspace package name.
+ *
+ * Per package, in dependency order:
+ *   1. Stage dist/ (minus sourcemaps and tsbuildinfo), LICENSE, the root
+ *      NOTICE (attributions for code bundled into dist/), and a generated README (the in-repo ones document the internal packages).
+ *   2. Drop the `sourceMappingURL` comments in dist/ that point at the stripped
+ *      maps. Then fail on ANY internal reference (assertNoInternalRefs): an
+ *      internal npm scope would break `npm install` or an import at runtime,
+ *      and an internal host or name must not reach the public registry.
+ *   3. Write a package.json with workspace dependencies pinned
+ *      to the siblings' packed versions, and a content-hashed
+ *      `0.0.0-h<8 hex>` version. A sibling's content change therefore changes
+ *      every dependent's version too.
+ *   4. `npm pack` it.
+ * Then writes manifest.json listing every tarball with its sha256.
+ */
+const { execFileSync } = require('child_process')
+const crypto = require('crypto')
+const fs = require('fs')
+const os = require('os')
+const path = require('path')
+const { loadInternalRefMatcher } = require('./internal-refs')
+
+const ROOT = path.join(__dirname, '..')
+const OUT_DIR = path.join(ROOT, 'build', 'registry-tarballs')
+
+// Dependency order: a package may only depend on entries above it.
+const PACKAGES = [
+  {
+    dir: 'packages/core/auth-js',
+    description: 'Authentication client for backends: sign-in flows, sessions, and React bindings.',
+  },
+  {
+    dir: 'packages/core/db-js',
+    description:
+      'Short-lived Postgres credentials for a backend branch, for server-side drivers and ORMs.',
+  },
+  {
+    dir: 'packages/core/postgrest-js',
+    description: 'PostgREST query builder for the backend data API.',
+  },
+  {
+    dir: 'packages/core/backend-client-js',
+    description:
+      'Client SDK for backends: one client for auth and the PostgREST-compatible data API.',
+  },
+]
+
+// package.json fields carried over from the workspace package verbatim.
+// Everything else (scripts, devDependencies, repository, ...) is dropped.
+const KEPT_FIELDS = [
+  'license',
+  'type',
+  'main',
+  'module',
+  'types',
+  'exports',
+  'sideEffects',
+  'engines',
+  'peerDependencies',
+  'peerDependenciesMeta',
+]
+
+const DROPPED_SUFFIXES = ['.map', '.tsbuildinfo']
+const REWRITTEN_SUFFIXES = ['.js', '.cjs', '.mjs', '.d.ts', '.d.cts', '.d.mts']
+const PLACEHOLDER_VERSION = '0.0.0-h00000000'
+
+function walkFiles(dir) {
+  const out = []
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name)
+    if (entry.isDirectory()) out.push(...walkFiles(full))
+    else if (entry.isFile()) out.push(full)
+  }
+  return out.sort()
+}
+
+// A trailing `//# sourceMappingURL=...` or `/*# sourceMappingURL=... */` line.
+const SOURCEMAP_COMMENT = /\n?\/[/*][#@] sourceMappingURL=[^\n]*$/gm
+
+/** Remove sourcemap comments, whose `.map` targets are not staged. */
+function stripSourcemapComments(stageDir) {
+  for (const file of walkFiles(stageDir)) {
+    if (!REWRITTEN_SUFFIXES.some((s) => file.endsWith(s))) continue
+    const before = fs.readFileSync(file, 'utf8')
+    const after = before.replace(SOURCEMAP_COMMENT, '')
+    if (after !== before) fs.writeFileSync(file, after)
+  }
+}
+
+// Null in the open-source export, which has no internal references to check for.
+const INTERNAL_REFS = loadInternalRefMatcher()
+
+/** Fail if any staged file still carries an internal reference: an internal-scope
+ *  import or dependency with no public counterpart (e.g. a workspace package that
+ *  is not in PACKAGES), which registry consumers cannot resolve, or an internal
+ *  host or name in a comment or string that reached dist/. Runs on the final tree,
+ *  package.json included, so it also catches dependencies. */
+function assertNoInternalRefs(stageDir, name) {
+  if (INTERNAL_REFS === null) return
+  const found = []
+  for (const file of walkFiles(stageDir)) {
+    const hits = INTERNAL_REFS.find(fs.readFileSync(file, 'latin1'))
+    if (hits.length > 0)
+      found.push(
+        `  ${path.relative(stageDir, file)}: ${[...new Set(hits.map((h) => `${h.why}: ${h.match}`))].join(', ')}`
+      )
+  }
+  if (found.length > 0) {
+    throw new Error(
+      `${name} still carries internal references, which must not reach the public registry.\n` +
+        `Bundle or rename an internal-scope dependency (and add it to PACKAGES), or drop the reference:\n` +
+        found.join('\n')
+    )
+  }
+}
+
+/** 8-hex sha256 over every staged file's relative path and bytes. The version
+ *  in package.json is the fixed placeholder while this runs. */
+function hashTree(stageDir) {
+  const h = crypto.createHash('sha256')
+  for (const file of walkFiles(stageDir)) {
+    h.update(path.relative(stageDir, file).split(path.sep).join('/'))
+    h.update('\0')
+    h.update(fs.readFileSync(file))
+    h.update('\0')
+  }
+  return h.digest('hex').slice(0, 8)
+}
+
+function buildPackageJson(src, spec, version, packedVersions) {
+  const out = { name: src.name, version, description: spec.description }
+  for (const field of KEPT_FIELDS) {
+    if (src[field] !== undefined) out[field] = src[field]
+  }
+  const deps = {}
+  for (const [name, range] of Object.entries(src.dependencies ?? {})) {
+    if (!range.startsWith('workspace:')) {
+      deps[name] = range
+      continue
+    }
+    const pinned = packedVersions[name]
+    if (!pinned) {
+      throw new Error(`${src.name} depends on ${name}, which is not packed before it in PACKAGES`)
+    }
+    deps[name] = pinned
+  }
+  if (Object.keys(deps).length > 0) out.dependencies = deps
+  return out
+}
+
+function stage(spec, name, stageDir) {
+  const pkgDir = path.join(ROOT, spec.dir)
+  const distDir = path.join(pkgDir, 'dist')
+  if (!fs.existsSync(distDir)) {
+    throw new Error(`${spec.dir}/dist is missing; run the build first`)
+  }
+  fs.cpSync(distDir, path.join(stageDir, 'dist'), {
+    recursive: true,
+    filter: (p) => !DROPPED_SUFFIXES.some((s) => p.endsWith(s)),
+  })
+  const license = fs.existsSync(path.join(pkgDir, 'LICENSE'))
+    ? path.join(pkgDir, 'LICENSE')
+    : path.join(ROOT, 'LICENSE')
+  if (fs.existsSync(license)) fs.copyFileSync(license, path.join(stageDir, 'LICENSE'))
+  fs.copyFileSync(path.join(ROOT, 'NOTICE'), path.join(stageDir, 'NOTICE'))
+  fs.writeFileSync(path.join(stageDir, 'README.md'), publicReadme(spec, name))
+}
+
+/** The in-repo READMEs reference siblings that are not published
+ *  (the workspace root) and link by relative path, so shipping
+ *  them would leave dangling references. Generate the published README from
+ *  the manifest entry instead. */
+function publicReadme(spec, name) {
+  return [
+    `# ${name}`,
+    '',
+    spec.description,
+    '',
+    '## Install',
+    '',
+    '```bash',
+    `npm install ${name}`,
+    '```',
+    '',
+    'TypeScript types ship with the package.',
+    '',
+  ].join('\n')
+}
+
+/** npm's own tarball name for a scoped package: `@scope/name` -> `scope-name-<version>.tgz`.
+ *  Computed rather than read from `npm pack --json`, whose `filename` keeps
+ *  the `@scope/` prefix on some npm versions. */
+function tarballName(name, version) {
+  return `${name.replace(/^@/, '').replace('/', '-')}-${version}.tgz`
+}
+
+function npmPack(stageDir, expected) {
+  execFileSync('npm', ['pack', `--pack-destination=${OUT_DIR}`, stageDir], {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+    maxBuffer: 64 * 1024 * 1024,
+    env: {
+      ...process.env,
+      npm_config_cache: path.join(os.tmpdir(), 'registry-tarballs-npm-cache'),
+      npm_config_update_notifier: 'false',
+      npm_config_fund: 'false',
+    },
+  })
+  if (!fs.existsSync(path.join(OUT_DIR, expected))) {
+    throw new Error(`npm pack did not produce ${expected} in ${OUT_DIR}`)
+  }
+  return expected
+}
+
+function main() {
+  const sources = PACKAGES.map((spec) => ({
+    spec,
+    pkg: JSON.parse(fs.readFileSync(path.join(ROOT, spec.dir, 'package.json'), 'utf8')),
+  }))
+  fs.rmSync(OUT_DIR, { recursive: true, force: true })
+  fs.mkdirSync(OUT_DIR, { recursive: true })
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'registry-tarballs-'))
+  const packedVersions = {}
+  const manifest = []
+  try {
+    for (const { spec, pkg } of sources) {
+      const stageDir = path.join(scratch, pkg.name.replace('/', '__'))
+      fs.mkdirSync(stageDir)
+      stage(spec, pkg.name, stageDir)
+      stripSourcemapComments(stageDir)
+
+      const writePkg = (version) =>
+        fs.writeFileSync(
+          path.join(stageDir, 'package.json'),
+          JSON.stringify(buildPackageJson(pkg, spec, version, packedVersions), null, 2) + '\n'
+        )
+      writePkg(PLACEHOLDER_VERSION)
+      assertNoInternalRefs(stageDir, pkg.name)
+      const version = `0.0.0-h${hashTree(stageDir)}`
+      writePkg(version)
+
+      const file = npmPack(stageDir, tarballName(pkg.name, version))
+      const sha256 = crypto
+        .createHash('sha256')
+        .update(fs.readFileSync(path.join(OUT_DIR, file)))
+        .digest('hex')
+      packedVersions[pkg.name] = version
+      manifest.push({ name: pkg.name, version, file, sha256 })
+      console.log(`packed ${pkg.name}@${version} -> ${file}`)
+    }
+  } finally {
+    fs.rmSync(scratch, { recursive: true, force: true })
+  }
+  fs.writeFileSync(
+    path.join(OUT_DIR, 'manifest.json'),
+    JSON.stringify({ packages: manifest }, null, 2) + '\n'
+  )
+}
+
+main()

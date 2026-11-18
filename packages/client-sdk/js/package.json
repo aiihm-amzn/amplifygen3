@@ -1,0 +1,35 @@
+{
+  "name": "@aws-amplifygen3/backend-client-sdk-source",
+  "version": "0.0.0",
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@11.28.5",
+  "scripts": {
+    "preinstall": "node scripts/preinstall.js",
+    "gate:build": "pnpm -r --filter './packages/core/*' run build",
+    "gate:typecheck": "pnpm -r --filter './packages/core/*' run typecheck && pnpm --filter @aws-amplifygen3/db-js-examples run typecheck",
+    "gate:lint": "node --test eslint-rules/one-import-per-binding.test.mjs eslint-rules/no-cross-package-import.test.mjs eslint-rules/no-console-credential.test.mjs eslint-rules/one-local-mode.test.mjs eslint-rules/no-dangling-tsdoc.test.mjs && eslint -c eslint.credentials.config.mjs packages && pnpm -r --filter './packages/core/*' run lint",
+    "gate:test": "pnpm --filter @aws-amplifygen3/backend-client-js run test:unit && pnpm --filter @aws-amplifygen3/auth-js run test && pnpm --filter @aws-amplifygen3/db-js run test && pnpm --filter @aws-amplifygen3/postgrest-js run test:smoke",
+    "pack:registry": "node scripts/pack-registry-tarballs.js",
+    "release": "pnpm run gate:build && pnpm run gate:typecheck && pnpm run gate:lint && pnpm run gate:test && pnpm run pack:registry"
+  },
+  "private": true,
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "20.19.9",
+    "@typescript-eslint/eslint-plugin": "^8.21.0",
+    "@typescript-eslint/parser": "^8.21.0",
+    "esbuild": "0.27.7",
+    "eslint": "^10.0.1",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-simple-import-sort": "14.0.0",
+    "globals": "^16.4.0",
+    "jiti": "2.4.2",
+    "prettier": "^3.6.2",
+    "tsx": "^4.21.0",
+    "typescript": "~5.8.3",
+    "typescript-eslint": "^8.21.0",
+    "vite": "7.3.7",
+    "webpack": "5.112.2"
+  },
+  "dependencies": {}
+}

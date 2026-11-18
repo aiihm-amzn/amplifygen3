@@ -1,0 +1,110 @@
+{
+  "name": "@aws-amplifygen3/backend-client-js",
+  "version": "0.0.0-automated",
+  "description": "Isomorphic JavaScript/TypeScript client SDK for the backend",
+  "keywords": [
+    "backend",
+    "sdk",
+    "typescript"
+  ],
+  "homepage": "https://github.com/aws-amplifygen3/amplifygen3/tree/main/packages/client-sdk/js/packages/core/backend-client-js",
+  "bugs": "https://github.com/aws-amplifygen3/amplifygen3/issues",
+  "license": "Apache-2.0",
+  "author": "Amazon Web Services",
+  "files": [
+    "dist",
+    "src",
+    "AGENTS.md"
+  ],
+  "main": "dist/index.cjs",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.cts",
+  "exports": {
+    ".": {
+      "react-native": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      },
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./cors": {
+      "react-native": {
+        "types": "./dist/cors.d.cts",
+        "default": "./dist/cors.cjs"
+      },
+      "import": {
+        "types": "./dist/cors.d.mts",
+        "default": "./dist/cors.mjs"
+      },
+      "require": {
+        "types": "./dist/cors.d.cts",
+        "default": "./dist/cors.cjs"
+      }
+    },
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aws-amplifygen3/amplifygen3.git",
+    "directory": "packages/client-sdk/js/packages/core/backend-client-js"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --build tsconfig.json --emitDeclarationOnly",
+    "lint": "eslint .",
+    "test:fixture:setup": "bash scripts/setup-fixture.sh",
+    "test:fixture:stop": "bash scripts/cleanup-fixture.sh",
+    "test:deno:integration": "cd test/deno && node run-deno-test.js integration.test.ts",
+    "build:watch": "tsdown --watch",
+    "test": "npm run test:types && npm run test:run",
+    "test:all": "npm run test:types && npm run test:run && npm run test:integration && npm run test:node:playwright",
+    "test:run": "vitest run",
+    "test:unit": "tsc -p tsconfig.test.json --noEmit && vitest run --coverage test/unit",
+    "test:coverage": "vitest run --coverage --exclude \"test/integration.test.ts\"",
+    "test:integration": "vitest run test/integration.test.ts",
+    "test:deno": "cd test/deno && npm run test",
+    "test:watch": "vitest",
+    "test:node:playwright": "cd test/integration/node-browser && npm install && cp ../../../dist/umd/amplifygen3.js . && npm run test",
+    "test:bun": "cd test/integration/bun && bun install && bun test",
+    "test:types": "tsd --files test/types/index.test-d.ts && tsd --typings dist/cors.d.cts --files test/types/cors.test-d.ts && jsr publish --dry-run --allow-dirty",
+    "test:exports": "attw --pack . --ignore-rules no-resolution",
+    "test:esm": "node test/module-resolution.test.mjs && node test/module-resolution-cors.test.mjs",
+    "test:cjs": "node test/module-resolution.test.cjs && node test/module-resolution-cors.test.cjs",
+    "test:hermes-compat": "node test/bundle-hermes-compat.test.cjs",
+    "test:module-resolution": "npm run test:exports && npm run test:esm && npm run test:cjs && npm run test:hermes-compat",
+    "serve:coverage": "pnpm run test:coverage && pnpm dlx serve coverage",
+    "update:test-deps": "pnpm run update:test-deps:deno && pnpm run update:test-deps:bun",
+    "update:test-deps:deno": "cd test/deno && pnpm install --ignore-workspace",
+    "update:test-deps:bun": "cd test/integration/bun && bun install"
+  },
+  "dependencies": {
+    "@aws-amplifygen3/auth-js": "workspace:*",
+    "@aws-amplifygen3/postgrest-js": "workspace:*"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "catalog:",
+    "@types/jsonwebtoken": "^8.5.8",
+    "@types/node": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
+    "jsonwebtoken": "^9.0.0",
+    "jsr": "^0.13.5",
+    "tsd": "catalog:",
+    "tsdown": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "jsdelivr": "dist/umd/amplifygen3.js",
+  "unpkg": "dist/umd/amplifygen3.js",
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}
