@@ -7,8 +7,8 @@ This package composes [`@aws-amplifygen3/auth-js`](../auth-js/README.md) and
 [`@aws-amplifygen3/postgrest-js`](../postgrest-js/README.md), and is the only place where
 the backend's URL topology and auth-header scheme live.
 
-Forked from Supabase's MIT-licensed `@supabase/supabase-js` and retargeted at
-the backend.
+Its only Supabase dependency is `@supabase/postgrest-js`, through
+`@aws-amplifygen3/postgrest-js`.
 
 ## Usage
 
@@ -415,22 +415,10 @@ CDN in front of the backend answered without forwarding the request. The error t
   exercised against a live backend. See its
   [README](../auth-js/README.md).
 
-## Not available
-
-There is no `backend.functions` — the backend has no `/functions/*` route, and the
-Edge Functions client, `FunctionsHttpError` / `FunctionsFetchError` /
-`FunctionsRelayError` / `FunctionsError`, and `FunctionRegion` were all removed.
-There is likewise no `backend.storage` and no `backend.realtime` (`channel()`,
-`getChannels()`, `removeChannel()`, `removeAllChannels()`): the backend serves neither. Full
-list: the "What this fork does NOT have" section of
-[`../../../README.md`](../../../README.md).
-
 ## Runtime support
 
 `engines.node` is `>=22.0.0`; native `fetch` is required (no polyfill ships).
-Modern browsers are supported. The Deno and Bun integration suites under `test/integration/`
-exercise those runtimes but are still pointed at an upstream fixture backend, not
-a real backend.
+Modern browsers are supported.
 
 ## Known build warnings
 
@@ -509,14 +497,12 @@ registry tarballs a release uploads.
 
 `pnpm --filter @aws-amplifygen3/backend-client-js run test:unit` is the backend-free unit run and is what
 you want locally. Note that the plain `test` target also runs `test:types`, which
-invokes `jsr publish --dry-run` — there is no JSR publishing in this fork.
+invokes `jsr publish --dry-run` — there is no JSR publishing in this repository.
 
-Integration and cross-runtime suites need a fixture backend and, in some cases,
-Deno/Bun/Playwright. See [`../../../docs/TESTING.md`](../../../docs/TESTING.md) for
+The in-browser UMD bundle check (`test:node:playwright`) needs Playwright. See [`../../../docs/TESTING.md`](../../../docs/TESTING.md) for
 each target and what currently runs against what.
 
 ## License
 
-Apache-2.0; see [`../../../LICENSE`](../../../LICENSE). Derived from Supabase's
-MIT-licensed `@supabase/supabase-js`, whose copyright and license text are in
-[`../../../NOTICE`](../../../NOTICE).
+Apache-2.0; see [`../../../LICENSE`](../../../LICENSE). Third-party attributions
+are in [`../../../NOTICE`](../../../NOTICE).

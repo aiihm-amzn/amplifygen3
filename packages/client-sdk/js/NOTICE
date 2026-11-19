@@ -3,9 +3,21 @@ Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 
 Licensed under the Apache License, Version 2.0; see LICENSE.
 
-This product includes software derived from supabase-js
+Portions of this product are derived from supabase-js
 (https://github.com/supabase/supabase-js), imported at commit
-7003a9ae1725bb0c697978b456462c8a2b966426.
+7003a9ae1725bb0c697978b456462c8a2b966426. Most of that code has since been
+replaced; the derived portions that remain are:
+
+* packages/core/auth-js/src/lib/base64url.ts (from base64url-js,
+  https://github.com/supabase-community/base64url-js, as included in
+  @supabase/auth-js)
+* the auth error classes, error-code type and JWT helpers in
+  packages/core/auth-js/src/lib/ (errors.ts, error-codes.ts, helpers.ts, types.ts)
+* packages/core/backend-client-js/src/lib/rest/types/common/ (internal
+  @supabase/postgrest-js types)
+* portions of packages/core/backend-client-js/src (client composition,
+  constants, CORS headers) and of the test suites
+
 Copyright (c) 2020 Supabase. Licensed under the MIT License, whose text
 follows the lists below.
 

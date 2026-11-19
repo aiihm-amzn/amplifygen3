@@ -107,6 +107,6 @@ pnpm --filter @aws-amplifygen3/postgrest-js run test:smoke
 
 ## License
 
-Apache-2.0; see [`../../../LICENSE`](../../../LICENSE). Derived from Supabase's
+Apache-2.0; see [`../../../LICENSE`](../../../LICENSE). Re-exports Supabase's
 MIT-licensed `@supabase/postgrest-js`, whose copyright and license text are in
 [`../../../NOTICE`](../../../NOTICE).

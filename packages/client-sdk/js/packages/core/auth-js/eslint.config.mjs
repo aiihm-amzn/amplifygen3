@@ -71,8 +71,8 @@ export default [
       ],
     },
   },
-  // Test files and codegen scripts: kept close to upstream supabase-js for
-  // parity; they run in Node and lean on `any`, ts-comment escapes, and
+  // Test files and codegen scripts: many were carried over from supabase-js and
+  // are kept close to their original form; they run in Node and lean on `any`, ts-comment escapes, and
   // require(). Relax those rules rather than rewriting inherited test code.
   {
     files: [

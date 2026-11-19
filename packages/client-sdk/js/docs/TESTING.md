@@ -76,7 +76,7 @@ pnpm --filter @aws-amplifygen3/backend-client-js run test:hermes-compat
 
 > `pnpm --filter @aws-amplifygen3/backend-client-js run test` runs `test:types` **and** the full vitest run,
 > and `test:types` invokes `jsr publish --dry-run`. There is no JSR publishing in
-> this fork; prefer `test:unit` for a clean local run.
+> this repository; prefer `test:unit` for a clean local run.
 
 ## Live backend coverage
 
@@ -92,27 +92,11 @@ BetterAuth JWT as `Authorization: Bearer` resolves to `authenticated`; and any S
 request from the owning account resolves to `service_role` (the signature decides; an
 `apikey` on it is ignored).
 
-## `@aws-amplifygen3/backend-client-js` integration and cross-runtime suites
-
-These need a running fixture backend (`test:fixture:setup`) and, for some, an
-extra runtime installed. None of them are pointed at a real backend.
+## `@aws-amplifygen3/backend-client-js` browser bundle check
 
 ```bash
-pnpm --filter @aws-amplifygen3/backend-client-js run test:fixture:setup   # bash scripts/setup-fixture.sh
-pnpm --filter @aws-amplifygen3/backend-client-js run test:integration      # vitest test/integration.test.ts
-pnpm --filter @aws-amplifygen3/backend-client-js run test:all              # types + vitest + integration + browser
-pnpm --filter @aws-amplifygen3/backend-client-js run test:fixture:stop
+pnpm --filter @aws-amplifygen3/backend-client-js run test:node:playwright   # Playwright + a built UMD bundle
 ```
-
-Cross-runtime targets, each requiring that runtime on `PATH` and installing its
-own deps on first run:
-
-| Target                                              | Needs                           |
-| --------------------------------------------------- | ------------------------------- |
-| `pnpm --filter @aws-amplifygen3/backend-client-js run test:deno`             | Deno                            |
-| `pnpm --filter @aws-amplifygen3/backend-client-js run test:deno:integration` | Deno                            |
-| `pnpm --filter @aws-amplifygen3/backend-client-js run test:bun`              | Bun                             |
-| `pnpm --filter @aws-amplifygen3/backend-client-js run test:node:playwright`  | Playwright + a built UMD bundle |
 
 `test:node:playwright` is the only in-browser target: it loads the UMD bundle in a
 bare page and checks that `createClient` builds the auth and data clients
@@ -122,34 +106,12 @@ check of the bundle is `test/unit/umd-bundle.test.ts` in `test:unit`, which load
 `dist/umd/amplifygen3.js` into a `node:vm` context with only browser globals and makes
 the same `createClient` assertions.
 
-## Playwright E2E (example app)
-
-`@aws-amplifygen3/auth-js` ships a `test:e2e` target that runs Playwright against its
-example app. It needs a fixture backend at `http://127.0.0.1:54321` — start it
-with `pnpm --filter @aws-amplifygen3/backend-client-js run test:fixture:setup`.
-
-```bash
-pnpm --filter @aws-amplifygen3/auth-js run test:e2e
-```
-
-The target copies `.env.local.ci` → `.env.local` and installs Playwright
-Chromium itself. The variables are `VITE_BACKEND_URL` /
-`VITE_BACKEND_PUBLISHABLE_KEY` in `packages/core/auth-js/example/react/`. The
-URL in the checked-in `.env.local.ci` file still points at the local Supabase CLI fixture stack rather
-than a real backend, because the backend has no local fixture stack for these inherited suites.
-
-No fixture key is checked in. `test:fixture:setup` prints
-`export BACKEND_PUBLISHABLE_KEY=…`; run that line before `test:e2e` or the
-backend-client-js integration suites (vitest, Deno, Bun), which fail fast without it.
-
 ## Prerequisites
 
 - **Node 22+** (`.nvmrc` pins 22); `@aws-amplifygen3/auth-js` and `@aws-amplifygen3/backend-client-js`
   need `>=22.12.0` because `better-auth` is pure ESM.
 - **pnpm** — enforced by `scripts/preinstall.js`; `corepack enable && pnpm install`.
-- **Docker** — only for the `@aws-amplifygen3/backend-client-js` fixture backend.
-- **Supabase CLI** — used only as a fixture-stack runner, via `npx supabase`.
-- Optional: Deno, Bun, Playwright for the cross-runtime targets above.
+- Optional: Playwright for `test:node:playwright`.
 
 ## CI
 
@@ -159,11 +121,6 @@ There is no GitHub Actions workflow in this repo. The release gate is
 
 ## Troubleshooting
 
-- **"request failed, reason:"** from a `@aws-amplifygen3/backend-client-js` integration or
-  example-app test — the fixture backend is not up. Run
-  `pnpm --filter @aws-amplifygen3/backend-client-js run test:fixture:setup` first.
-- **Docker not running** — the fixture backend needs it; start the daemon / Docker
-  Desktop.
 - **Snapshot mismatches** — review before `-u`; several snapshots encode upstream
   Supabase response shapes.
 

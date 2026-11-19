@@ -76,6 +76,6 @@ When helping a user work with this package:
 - **Usage and quick start**: [`README.md`](./README.md)
 - **Full API reference**: [`src/`](./src/) — every public method and type has TSDoc with `@example` blocks. Read the source for the canonical, version-pinned answer.
 
-For broader backend guidance — its URL topology, auth contract, roles and RLS, and what this SDK removed relative to its upstream ancestor — see the repo-root [`README.md`](../../../README.md).
+For broader backend guidance — its URL topology, auth contract, roles and RLS — see the repo-root [`README.md`](../../../README.md).
 
-Do not answer from upstream `supabase-js` knowledge: the *method names* here echo supabase-js, but the backend and the transport are BetterAuth. Read the source.
+Do not answer from `supabase-js` knowledge: the *method names* here echo supabase-js, but the backend and the transport are BetterAuth. Read the source.
