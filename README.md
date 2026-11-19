@@ -7,10 +7,10 @@ Open-source packages for AWS Amplify Gen 3.
 Each package family is a self-contained npm workspace with its own lockfile,
 tests and release process. Nothing is hoisted to the repository root.
 
-| Path                                           | Contents                                                                                                                                                                                                                                 |
-| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`packages/adapters/js`](packages/adapters/js) | Framework adapters that turn a Next.js, Astro, Nuxt, SvelteKit or plain Node.js build into an Amplify Hosting deployment (`@aws-amplifygen3/adapter-*`), plus the deployment manifest tooling and the Node.js server runtime they share. |
-| `packages/backend-client-js`                   | Backend client libraries (coming).                                                                                                                                                                                                       |
+| Path                                               | Contents                                                                                                                                                                                                                                 |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`packages/adapters/js`](packages/adapters/js)     | Framework adapters that turn a Next.js, Astro, Nuxt, SvelteKit or plain Node.js build into an Amplify Hosting deployment (`@aws-amplifygen3/adapter-*`), plus the deployment manifest tooling and the Node.js server runtime they share. |
+| [`packages/client-sdk/js`](packages/client-sdk/js) | Backend client SDK (`@aws-amplifygen3/backend-client-js`, `auth-js`, `db-js`, `postgrest-js`): data, auth and server-side database access. A pnpm workspace; see its README.                    |
 
 Work inside the family you are changing:
 
@@ -20,7 +20,7 @@ npm ci
 npm test
 ```
 
-The root `package.json` only carries convenience scripts (`npm run adapters:test`).
+The root `package.json` only carries convenience scripts (`npm run adapters:test`, `npm run client-sdk:test`).
 
 ## Continuous integration
 

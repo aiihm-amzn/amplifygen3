@@ -7,6 +7,10 @@
     "adapters:install": "npm -C packages/adapters/js ci",
     "adapters:build": "npm -C packages/adapters/js run build",
     "adapters:test": "npm -C packages/adapters/js test",
-    "adapters:check": "npm -C packages/adapters/js run check"
+    "adapters:check": "npm -C packages/adapters/js run check",
+    "client-sdk:install": "pnpm -C packages/client-sdk/js install --frozen-lockfile",
+    "client-sdk:build": "pnpm -C packages/client-sdk/js run gate:build",
+    "client-sdk:test": "pnpm -C packages/client-sdk/js run gate:test",
+    "client-sdk:check": "pnpm -C packages/client-sdk/js run release"
   }
 }

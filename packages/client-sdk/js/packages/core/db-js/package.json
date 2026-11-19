@@ -1,0 +1,63 @@
+{
+  "name": "@aws-amplifygen3/db-js",
+  "version": "0.0.0-automated",
+  "private": false,
+  "description": "Short-lived Postgres credentials for a backend branch, for server-side drivers and ORMs",
+  "keywords": [
+    "amplifygen3",
+    "postgres",
+    "orm",
+    "iam"
+  ],
+  "homepage": "https://github.com/aws-amplifygen3/amplifygen3/tree/main/packages/client-sdk/js/packages/core/db-js",
+  "bugs": "https://github.com/aws-amplifygen3/amplifygen3/issues",
+  "license": "Apache-2.0",
+  "author": "Amazon Web Services",
+  "files": [
+    "dist",
+    "src",
+    "AGENTS.md"
+  ],
+  "main": "dist/index.cjs",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.cts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aws-amplifygen3/amplifygen3.git",
+    "directory": "packages/client-sdk/js/packages/core/db-js"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --build tsconfig.json --emitDeclarationOnly",
+    "lint": "eslint .",
+    "build:watch": "tsdown --watch",
+    "test": "tsc -p tsconfig.test.json --noEmit && vitest run --coverage"
+  },
+  "dependencies": {
+    "@aws-amplifygen3/auth-js": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
+    "tsdown": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

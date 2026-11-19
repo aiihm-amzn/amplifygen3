@@ -1,0 +1,10 @@
+{
+  "name": "browser-false-fixture",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "browser": {
+    "./node-only.js": false,
+    "node-only-dep": false
+  }
+}

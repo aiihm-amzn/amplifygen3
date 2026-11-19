@@ -1,0 +1,170 @@
+{
+  "name": "@aws-amplifygen3/auth-js",
+  "version": "0.0.0-automated",
+  "private": false,
+  "description": "Backend authentication client (BetterAuth cookie session exchanged for a JWT)",
+  "keywords": [
+    "backend",
+    "auth",
+    "authentication",
+    "betterauth"
+  ],
+  "homepage": "https://github.com/aws-amplifygen3/amplifygen3/tree/main/packages/client-sdk/js/packages/core/auth-js",
+  "bugs": "https://github.com/aws-amplifygen3/amplifygen3/issues",
+  "license": "Apache-2.0",
+  "author": "Amazon Web Services",
+  "files": [
+    "dist",
+    "src",
+    "AGENTS.md"
+  ],
+  "main": "dist/index.cjs",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.cts",
+  "typesVersions": {
+    "*": {
+      "client": [
+        "./dist/client.d.cts"
+      ],
+      "adapters": [
+        "./dist/adapters.d.cts"
+      ],
+      "react": [
+        "./dist/react.d.cts"
+      ],
+      "server": [
+        "./dist/server.d.cts"
+      ],
+      "core": [
+        "./dist/core.d.cts"
+      ],
+      "compat": [
+        "./dist/compat.d.cts"
+      ]
+    }
+  },
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./client": {
+      "import": {
+        "types": "./dist/client.d.mts",
+        "default": "./dist/client.mjs"
+      },
+      "require": {
+        "types": "./dist/client.d.cts",
+        "default": "./dist/client.cjs"
+      }
+    },
+    "./adapters": {
+      "import": {
+        "types": "./dist/adapters.d.mts",
+        "default": "./dist/adapters.mjs"
+      },
+      "require": {
+        "types": "./dist/adapters.d.cts",
+        "default": "./dist/adapters.cjs"
+      }
+    },
+    "./react": {
+      "import": {
+        "types": "./dist/react.d.mts",
+        "default": "./dist/react.mjs"
+      },
+      "require": {
+        "types": "./dist/react.d.cts",
+        "default": "./dist/react.cjs"
+      }
+    },
+    "./server": {
+      "import": {
+        "types": "./dist/server.d.mts",
+        "default": "./dist/server.mjs"
+      },
+      "require": {
+        "types": "./dist/server.d.cts",
+        "default": "./dist/server.cjs"
+      }
+    },
+    "./core": {
+      "import": {
+        "types": "./dist/core.d.mts",
+        "default": "./dist/core.mjs"
+      },
+      "require": {
+        "types": "./dist/core.d.cts",
+        "default": "./dist/core.cjs"
+      }
+    },
+    "./compat": {
+      "import": {
+        "types": "./dist/compat.d.mts",
+        "default": "./dist/compat.mjs"
+      },
+      "require": {
+        "types": "./dist/compat.d.cts",
+        "default": "./dist/compat.cjs"
+      }
+    },
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aws-amplifygen3/amplifygen3.git",
+    "directory": "packages/client-sdk/js/packages/core/auth-js"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "build:watch": "tsdown --watch",
+    "typecheck": "tsc --build tsconfig.json --emitDeclarationOnly",
+    "lint": "eslint .",
+    "test:e2e": "test -n \"$BACKEND_PUBLISHABLE_KEY\" || { echo 'BACKEND_PUBLISHABLE_KEY is not set; export the key printed by test:fixture:setup' >&2; exit 1; }; cd example/react && (cp .env.local.ci .env.local || true) && pnpm exec playwright install chromium && VITE_BACKEND_PUBLISHABLE_KEY=\"$BACKEND_PUBLISHABLE_KEY\" pnpm exec playwright test",
+    "test": "tsc -p tsconfig.test.json --noEmit && vitest run --coverage"
+  },
+  "dependencies": {
+    "@aws-crypto/sha256-js": "^5.2.0",
+    "@aws-sdk/credential-providers": "^3.0.0",
+    "@simplewebauthn/browser": "13.3.0",
+    "@smithy/core": "^3.0.0",
+    "@smithy/signature-v4": "^4.0.0 || ^5.0.0",
+    "better-auth": "1.7.7",
+    "tslib": "2.8.1"
+  },
+  "peerDependencies": {
+    "react": ">=18.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@faker-js/faker": "^10.5.0",
+    "@testing-library/react": "^16.1.0",
+    "@types/jsonwebtoken": "^8.5.8",
+    "@types/node": "catalog:",
+    "@types/react": "^19.0.0",
+    "@vitest/coverage-v8": "catalog:",
+    "jsdom": "26.1.0",
+    "jsonwebtoken": "^9.0.0",
+    "prettier": "catalog:",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tsdown": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

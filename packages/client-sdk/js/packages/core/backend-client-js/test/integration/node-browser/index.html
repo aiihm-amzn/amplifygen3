@@ -1,0 +1,45 @@
+<!doctype html>
+<html>
+  <body>
+    <pre id="log" data-testid="log" style="font-family: monospace"></pre>
+    <script src="http://localhost:8004/amplifygen3.js"></script>
+    <script>
+      const log = (msg) => {
+        document.getElementById('log').textContent += msg + '\n'
+        console.log(msg)
+      }
+
+      window.addEventListener('error', (event) => {
+        log('Global error: ' + event.message)
+        log('Error source: ' + event.filename + ':' + event.lineno)
+      })
+
+      window.addEventListener('unhandledrejection', (event) => {
+        log('Unhandled promise rejection: ' + event.reason)
+      })
+
+      try {
+        // tsdown sets globalName: 'amplifygen3' (see tsdown.config.ts), so the IIFE bundle
+        // exposes window.amplifygen3.
+        if (typeof window.amplifygen3 === 'undefined') {
+          throw new Error('window.amplifygen3 is not defined')
+        }
+        log('UMD bundle loaded successfully')
+
+        const { createClient } = window.amplifygen3
+        log('Verifying bundled clients...')
+        const testClient = createClient('https://backend.example.com', 'test-key')
+        if (!testClient.auth) throw new Error('auth client missing')
+        if (typeof testClient.auth.signUp?.email !== 'function')
+          throw new Error('auth.signUp.email missing')
+        if (typeof testClient.auth.getSession !== 'function')
+          throw new Error('auth.getSession missing')
+        if (typeof testClient.from !== 'function') throw new Error('postgrest client missing')
+        log('All clients bundled correctly')
+      } catch (error) {
+        log('Error in UMD bundle test: ' + error.message)
+        log('Error stack: ' + error.stack)
+      }
+    </script>
+  </body>
+</html>

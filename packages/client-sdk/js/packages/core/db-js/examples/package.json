@@ -1,0 +1,26 @@
+{
+  "name": "@aws-amplifygen3/db-js-examples",
+  "private": true,
+  "version": "0.0.0",
+  "description": "The db-js README recipes as code, typechecked against the built package and each driver's and ORM's own types",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@aws-amplifygen3/db-js": "workspace:*",
+    "@prisma/adapter-pg": "^7.10.0",
+    "drizzle-orm": "^0.45.3",
+    "knex": "^3.3.0",
+    "kysely": "^0.29.6",
+    "pg": "^8.23.0",
+    "postgres": "^3.4.9",
+    "sequelize": "^6.37.8",
+    "typeorm": "^1.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@types/pg": "^8.23.1",
+    "typescript": "catalog:"
+  }
+}

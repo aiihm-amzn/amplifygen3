@@ -79,6 +79,36 @@ packages/deployment-manifest` to regenerate the TypeScript types.
   working tree only, not history, which is why the adapters arrived in this
   repository as a single commit.
 
+## Development: client SDK (`packages/client-sdk/js`)
+
+The client SDK is its own pnpm workspace at `packages/client-sdk/js` (pnpm is
+enforced by its `preinstall` script); run the commands below from that
+directory with Node.js 22 (see its `.nvmrc`).
+
+```bash
+pnpm install
+pnpm run gate:build
+pnpm run gate:typecheck
+pnpm run gate:lint
+pnpm run gate:test
+```
+
+`pnpm run release` runs all of the gates, then packs the publishable tarballs.
+[`docs/TESTING.md`](packages/client-sdk/js/docs/TESTING.md) describes each test
+suite and what it needs. Every gating suite runs without a backend.
+
+`gate:lint` holds imports to one shape: one import statement per binding
+(`import { a } from 'x'`, never `import { a, b } from 'x'`), sorted by
+`eslint-plugin-simple-import-sort`. Do not sort by hand; let ESLint rewrite the
+file:
+
+```bash
+pnpm -r --filter './packages/core/*' run lint -- --fix --fix-type layout
+```
+
+The rule lives in [`eslint-rules/`](packages/client-sdk/js/eslint-rules/), with
+its tests.
+
 ## Finding contributions to work on
 
 Looking at the existing issues is a great way to find something to contribute on. As our projects, by default, use the default GitHub issue labels (enhancement/bug/duplicate/help wanted/invalid/question/wontfix), looking at any 'help wanted' issues is a great place to start.

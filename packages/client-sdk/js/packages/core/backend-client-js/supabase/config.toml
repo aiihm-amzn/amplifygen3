@@ -1,0 +1,19 @@
+# Supabase CLI configuration for the integration-test FIXTURE stack.
+#
+# This is not a backend config: it is consumed by `npx supabase start` in
+# scripts/setup-fixture.sh, which stands up the fixture backend the integration
+# tests run against. The backend has no seedable local fixture stack to replace it
+# with yet. Keys here are Supabase-CLI-owned; do not rename them.
+#
+# Declare no [functions.*] entries: Edge Functions were removed from this fork, so the
+# CLI cannot find their index.ts and `supabase start` fails outright.
+# https://supabase.com/docs/guides/local-development/cli/config
+
+[auth]
+# Required for the auth-js example-app E2E tests (anonymous sign-in flow)
+enable_anonymous_sign_ins = true
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173"]
+
+[inbucket]
+enabled = true

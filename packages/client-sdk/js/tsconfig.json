@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compileOnSave": false,
+  "files": [],
+  "references": [
+    {
+      "path": "./packages/core/postgrest-js"
+    },
+    {
+      "path": "./packages/core/auth-js"
+    },
+    {
+      "path": "./packages/core/db-js"
+    }
+  ]
+}

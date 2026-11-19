@@ -1,0 +1,75 @@
+/**
+ * Known error codes surfaced by the backend.
+ *
+ * This is a documentary allow-list, not a closed set: `AuthError.code` is typed
+ * `ErrorCode | (string & {})`, so the server may still return a code not listed
+ * here (e.g. when the SDK is older than the server, or a plugin adds one). The
+ * list is scoped to what the backend can actually emit — there are no codes
+ * for surfaces the backend does not run (SAML/SSO, phone/SMS, refresh tokens, PKCE
+ * flow-state, anonymous provider). The `mfa_*` codes are kept
+ * ahead of the two-factor / passkey work that will use them.
+ */
+export type ErrorCode =
+  | 'unexpected_failure'
+  | 'validation_failed'
+  | 'bad_json'
+  | 'email_exists'
+  | 'bad_jwt'
+  | 'not_admin'
+  | 'no_authorization'
+  | 'user_not_found'
+  | 'session_not_found'
+  | 'session_expired'
+  | 'signup_disabled'
+  | 'user_banned'
+  | 'provider_email_needs_verification'
+  | 'invite_not_found'
+  | 'bad_oauth_state'
+  | 'bad_oauth_callback'
+  | 'oauth_provider_not_supported'
+  | 'unexpected_audience'
+  | 'single_identity_not_deletable'
+  | 'email_conflict_identity_not_deletable'
+  | 'identity_already_exists'
+  | 'email_provider_disabled'
+  | 'too_many_enrolled_mfa_factors'
+  | 'mfa_factor_name_conflict'
+  | 'mfa_factor_not_found'
+  | 'mfa_ip_address_mismatch'
+  | 'mfa_challenge_expired'
+  | 'mfa_verification_failed'
+  | 'mfa_verification_rejected'
+  | 'insufficient_aal'
+  | 'captcha_failed'
+  | 'manual_linking_disabled'
+  | 'email_not_confirmed'
+  | 'user_already_exists'
+  | 'conflict'
+  | 'provider_disabled'
+  | 'reauthentication_needed'
+  | 'same_password'
+  | 'reauthentication_not_valid'
+  | 'otp_expired'
+  | 'otp_disabled'
+  | 'identity_not_found'
+  | 'weak_password'
+  | 'over_request_rate_limit'
+  | 'over_email_send_rate_limit'
+  | 'hook_timeout'
+  | 'hook_timeout_after_retry'
+  | 'hook_payload_over_size_limit'
+  | 'hook_payload_invalid_content_type'
+  | 'request_timeout'
+  | 'mfa_phone_enroll_not_enabled'
+  | 'mfa_phone_verify_not_enabled'
+  | 'mfa_totp_enroll_not_enabled'
+  | 'mfa_totp_verify_not_enabled'
+  | 'mfa_webauthn_enroll_not_enabled'
+  | 'mfa_webauthn_verify_not_enabled'
+  | 'mfa_verified_factor_exists'
+  | 'invalid_credentials'
+  | 'email_address_not_authorized'
+  | 'email_address_invalid'
+  // Set by this SDK, not the backend: a firewall in front of the backend blocked the request
+  // (lib/proxy-error-page.ts `proxyErrorPage`).
+  | 'request_blocked'
