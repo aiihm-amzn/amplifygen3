@@ -22,7 +22,6 @@ export default [
       // resolution otherwise descends into them and fails to resolve those
       // configs, so exclude them from the SDK's own lint.
       '**/test/integration/**',
-      '**/test/deno/**',
       '**/example/**',
       '**/examples/**',
     ],
@@ -109,8 +108,8 @@ export default [
       ],
     },
   },
-  // Test files: this is a vendored supabase-js fork, and its tests are kept as
-  // close to upstream as possible to preserve parity. They lean on `any`,
+  // Test files: many tests were carried over from supabase-js and are kept close
+  // to their original form rather than rewritten. They lean on `any`,
   // `@ts-expect-error`/`@ts-ignore`, empty mock bodies, and type-only
   // declarations (`let x: T` fed to `expectType<TypeEqual<...>>`, which the
   // no-unassigned-vars rule misreads as a defect). Relax those rules for tests
@@ -141,29 +140,6 @@ export default [
       'no-unassigned-vars': 'off',
       'no-prototype-builtins': 'off',
       'no-empty': 'off',
-    },
-  },
-  // Vendored PostgREST TypeScript type-inference engine. These files are pure
-  // type-level code carried over from postgrest-js: the select-query type
-  // parser and the core generic types. They legitimately rely on constructs the
-  // default rules flag but which have no runtime equivalent to "fix":
-  //   - `infer` variables in nested template-literal conditional types, which
-  //     the no-unused-vars rule misreads as unused;
-  //   - the `Ast`/`Token` type `namespace`s that model the parse tree;
-  //   - `{}` and `Function` used as structural type constraints.
-  // Rewriting them would risk changing type inference and diverge from upstream,
-  // so relax those specific rules here rather than editing the type engine.
-  {
-    files: [
-      'packages/core/postgrest-js/src/select-query-parser/**/*.ts',
-      'packages/core/postgrest-js/src/types/types.ts',
-      'packages/core/postgrest-js/src/PostgrestClient.ts',
-    ],
-    rules: {
-      '@typescript-eslint/no-unused-vars': 'off',
-      '@typescript-eslint/no-namespace': 'off',
-      '@typescript-eslint/no-empty-object-type': 'off',
-      '@typescript-eslint/no-unsafe-function-type': 'off',
     },
   },
   // Build/tooling config files and codegen scripts run in Node (CommonJS for

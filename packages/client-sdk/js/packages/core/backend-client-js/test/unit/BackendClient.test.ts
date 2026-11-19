@@ -1198,3 +1198,32 @@ describe('a service client built with no publishable key', () => {
     )
   })
 })
+
+describe('PostgREST timeout configuration', () => {
+  test('should accept timeout option through client configuration', () => {
+    const client = createClient(URL, KEY, {
+      db: { timeout: 5000 },
+    })
+    expect(client).toBeDefined()
+    expect((client as any).rest).toBeDefined()
+  })
+
+  test('should work without timeout option', () => {
+    const client = createClient(URL, KEY, {
+      db: { schema: 'public' },
+    })
+    expect(client).toBeDefined()
+    expect((client as any).rest).toBeDefined()
+  })
+
+  test('should allow timeout with other db options', () => {
+    const client = createClient(URL, KEY, {
+      db: {
+        schema: 'public',
+        timeout: 10000,
+      },
+    })
+    expect(client).toBeDefined()
+    expect((client as any).rest).toBeDefined()
+  })
+})

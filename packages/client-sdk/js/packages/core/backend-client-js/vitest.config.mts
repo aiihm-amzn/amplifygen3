@@ -7,8 +7,6 @@ export default defineConfig({
     include: ['test/**/*.test.ts'],
     exclude: [
       '**/node_modules/**',
-      'test/deno/**',
-      'test/integration/bun/**',
       'test/integration/expo/**',
       'test/integration/next/**',
       'test/integration/node-browser/**',

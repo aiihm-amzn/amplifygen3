@@ -6,7 +6,7 @@ against a backend.
 > **What the backend auth actually supports.** The backend runs BetterAuth with a cookie session.
 > Email/password sign-up, sign-in, sign-out, and the session→JWT exchange work. The
 > OAuth, phone/OTP, magic-link, anonymous sign-in, and identity-linking buttons in this
-> example are **inherited from upstream and will not work against the backend** — those
+> example **will not work against the backend** — those
 > methods throw `AuthPluginNotEnabledError`, naming the BetterAuth plugin that would need
 > enabling. They are kept visible so the gap is obvious rather than silently missing.
 

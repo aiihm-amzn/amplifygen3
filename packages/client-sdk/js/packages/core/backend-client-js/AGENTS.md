@@ -2,8 +2,8 @@
 
 Composed isomorphic client for **the backend**. Aggregates `@aws-amplifygen3/auth-js` and
 `@aws-amplifygen3/postgrest-js`.
-Forked from Supabase's MIT-licensed `@supabase/supabase-js` and retargeted — do
-not answer from upstream supabase-js knowledge.
+Do not answer from supabase-js knowledge: the method names echo supabase-js, but
+the backend and transport differ.
 
 When helping a user work with this package:
 
@@ -13,8 +13,6 @@ When helping a user work with this package:
 - **URL topology and auth scheme**: [`src/lib/constants.ts`](./src/lib/constants.ts)
   and [`src/lib/fetch.ts`](./src/lib/fetch.ts). The data API is `<baseUrl>/rest`
   (**unversioned** — there is no `/rest/v1`).
-- **Removed surfaces** (Edge Functions, Storage, Realtime): the "What this fork
-  does NOT have" section of [`../../../README.md`](../../../README.md)
 - **Repo-wide conventions and the backend contract**:
   [`../../../README.md`](../../../README.md)
 - **Testing**: [`../../../docs/TESTING.md`](../../../docs/TESTING.md) (each target, and

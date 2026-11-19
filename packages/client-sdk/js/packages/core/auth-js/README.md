@@ -1106,22 +1106,7 @@ pnpm --filter @aws-amplifygen3/auth-js run test
 
 See [`test/README.md`](./test/README.md) for the suite layout.
 
-### Playwright E2E
-
-```bash
-pnpm --filter @aws-amplifygen3/auth-js run test:e2e
-```
-
-Runs against the React example app in `example/react/`, which needs a fixture
-backend at `http://127.0.0.1:54321` (start it with
-`pnpm --filter @aws-amplifygen3/backend-client-js run test:fixture:setup`). The example app and its
-`.env.local.ci` read `VITE_BACKEND_URL` / `VITE_BACKEND_PUBLISHABLE_KEY`, but the
-backend they point at is the Supabase CLI fixture, not a real backend, because the
-backend has no local fixture stack for these suites. The key is not checked in: export
-the `BACKEND_PUBLISHABLE_KEY` that `test:fixture:setup` prints before running.
-
 ## License
 
-Apache-2.0; see [`../../../LICENSE`](../../../LICENSE). Derived from Supabase's
-MIT-licensed `@supabase/auth-js`, whose copyright and license text are in
-[`../../../NOTICE`](../../../NOTICE).
+Apache-2.0; see [`../../../LICENSE`](../../../LICENSE). Third-party attributions
+are in [`../../../NOTICE`](../../../NOTICE).

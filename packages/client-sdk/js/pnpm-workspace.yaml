@@ -81,7 +81,6 @@ preferWorkspacePackages: true # prefer the in-tree version over the registry whe
 minimumReleaseAge: 10080 # 7 days
 minimumReleaseAgeExclude:
   - '@supabase/*'
-  - supabase # first-party Supabase CLI
 blockExoticSubdeps: true
 
 # Allowlist of packages permitted to run install scripts (preinstall/install/postinstall).
@@ -90,9 +89,6 @@ blockExoticSubdeps: true
 allowBuilds:
   # Required — these do not function without their postinstall:
   esbuild: true # vite/vitest depend on the esbuild native binary
-  supabase: false # no install script to run; the CLI binary used by the auth/postgrest
-  # tests arrives via optionalDependencies (@supabase/cli-<platform>), which allowBuilds
-  # does not gate — verified present and runnable after `pnpm run release`
 
   # Not allowed — has a working fallback or is installed explicitly elsewhere:
   cpu-features: false # ssh2 falls back to pure-JS impl; testcontainers still works

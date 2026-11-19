@@ -128,7 +128,6 @@
     "build:watch": "tsdown --watch",
     "typecheck": "tsc --build tsconfig.json --emitDeclarationOnly",
     "lint": "eslint .",
-    "test:e2e": "test -n \"$BACKEND_PUBLISHABLE_KEY\" || { echo 'BACKEND_PUBLISHABLE_KEY is not set; export the key printed by test:fixture:setup' >&2; exit 1; }; cd example/react && (cp .env.local.ci .env.local || true) && pnpm exec playwright install chromium && VITE_BACKEND_PUBLISHABLE_KEY=\"$BACKEND_PUBLISHABLE_KEY\" pnpm exec playwright test",
     "test": "tsc -p tsconfig.test.json --noEmit && vitest run --coverage"
   },
   "dependencies": {

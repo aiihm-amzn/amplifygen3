@@ -5,12 +5,8 @@ import type { Session, UserIdentity, Provider } from '@aws-amplifygen3/auth-js'
 const backendURL = import.meta.env.VITE_BACKEND_URL
 const backendPublishableKey = import.meta.env.VITE_BACKEND_PUBLISHABLE_KEY
 
-// The backend serves auth at `<baseUrl>/auth`. The e2e suite still runs against the local
-// Supabase CLI fixture stack, which serves it at `/auth/v1`, because the backend has no local fixture stack for these inherited suites.
-// Detect the fixture by its port
-// rather than hardcoding one path and breaking the other.
-const isFixtureStack = /:54321(\/|$)/.test(backendURL ?? '')
-const authPath = isFixtureStack ? 'auth/v1' : 'auth'
+// The backend serves auth at `<baseUrl>/auth`.
+const authPath = 'auth'
 
 const auth = new BackendAuthClient({
   url: `${backendURL}/${authPath}`,

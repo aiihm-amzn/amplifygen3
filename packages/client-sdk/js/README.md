@@ -4,12 +4,12 @@ Isomorphic JavaScript/TypeScript client SDK for **the backend**, a Postgres-back
 application platform. The backend exposes a PostgREST data API and a
 BetterAuth authentication service behind a single gateway host.
 
-This repository is a **vendored fork of the [supabase-js](https://github.com/supabase/supabase-js)
-monorepo**, retargeted at the backend. The SDK is licensed under Apache-2.0
-([`LICENSE`](./LICENSE)); the upstream code it derives from is MIT-licensed, and
-its copyright and license text are kept in [`NOTICE`](./NOTICE). Package names, URL topology, and auth model have been changed; large
-parts of the upstream surface that have no backend equivalent have been deleted
-(see "What this fork does NOT have" below).
+The SDK is licensed under Apache-2.0 ([`LICENSE`](./LICENSE)). Its data API
+client re-exports
+[`@supabase/postgrest-js`](https://github.com/supabase/supabase-js/tree/master/packages/core/postgrest-js);
+third-party attributions are in [`NOTICE`](./NOTICE). The method names on the
+Supabase-shaped surface echo supabase-js, but the URL topology, auth model, and
+transport are the backend's.
 
 ## Packages
 
@@ -174,25 +174,8 @@ A registry uploads the tarballs as they are.
 
 See [`docs/TESTING.md`](./docs/TESTING.md). In short: every gating suite
 (`@aws-amplifygen3/backend-client-js` unit tests, `@aws-amplifygen3/auth-js`, `@aws-amplifygen3/db-js`,
-and the postgrest smoke test) is backend-free and runs anywhere; only
-the `@aws-amplifygen3/backend-client-js` integration suites need a local Supabase CLI fixture stack
-under Docker. No suite in this package talks to a real backend.
-
-## What this fork does NOT have
-
-Deleted relative to upstream supabase-js — do not look for them, and do not
-reintroduce them without a backend-side surface to talk to:
-
-- **Edge Functions** — the `functions-js` client, a `.functions` property on the
-  client, `FunctionsHttpError`, `FunctionRegion`, and friends. The backend has no
-  `/functions/*` route.
-- **Storage and Realtime** — the storage-js and realtime-js clients, the
-  `.storage` property, and `channel()` / `getChannels()` / `removeChannel()` /
-  `removeAllChannels()`. The backend serves neither.
-- **Release and publishing tooling.** No GitHub Actions, no npm/JSR publish, no
-  canary/stable release flow, no dist-tags, no changelog
-  automation, no commitlint/commitizen/husky, no `pnpm commit`. A release uploads
-  the `pack:registry` tarballs.
+and the postgrest smoke test) is backend-free and runs anywhere. No suite in this
+package talks to a real backend.
 
 ## Documentation
 
@@ -221,6 +204,7 @@ public GitHub issue.
 
 ## License
 
-Apache-2.0 — see [`LICENSE`](./LICENSE). Derived from Supabase's MIT-licensed
-supabase-js; its copyright and license text, and the other third-party
-attributions, are in [`NOTICE`](./NOTICE).
+Apache-2.0 — see [`LICENSE`](./LICENSE). Portions are derived from Supabase's
+MIT-licensed supabase-js, and `@aws-amplifygen3/postgrest-js` depends on
+`@supabase/postgrest-js`. Their copyright and license text, and the other
+third-party attributions, are in [`NOTICE`](./NOTICE).
