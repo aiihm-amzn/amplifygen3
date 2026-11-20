@@ -23,7 +23,6 @@ export default defineConfig({
     react: 'src/react/index.ts',
     server: 'src/server/index.ts',
     core: 'src/core/index.ts',
-    compat: 'src/compat/index.ts',
     adapters: 'src/adapters/index.ts',
   },
   format: ['cjs', 'esm'],
