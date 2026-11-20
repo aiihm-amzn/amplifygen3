@@ -22,8 +22,6 @@ transport are the backend's.
 | `@aws-amplifygen3/auth-js`          | [`packages/core/auth-js`](./packages/core/auth-js)           | Auth client (BetterAuth cookie session -> JWT), built on the real `better-auth` npm package pinned to the auth server's version. Adds better-auth-idiom, React `useSession`, and SSR surfaces via clean subpath specifiers (`/client`, `/react`, `/server`, `/core`, `/compat`) backed by a dual ESM+CJS build. Needs Node >= 22.12 (better-auth is pure ESM). |
 | `@aws-amplifygen3/db-js`            | [`packages/core/db-js`](./packages/core/db-js)               | Server-only: short-lived Postgres credentials (through the Postgres relay) for a branch, for `pg`, postgres.js and ORMs built on them. |
 
-The root pnpm package is `@aws-amplifygen3/backend-client-sdk-source` (private).
-
 ## The backend HTTP contract
 
 Everything the SDK does resolves against a single backend base URL.
@@ -114,7 +112,7 @@ npm install @aws-amplifygen3/backend-client-js
 ```js
 import { createClient } from '@aws-amplifygen3/backend-client-js'
 
-// baseUrl is the backend gateway host. The SDK appends /rest and /auth itself —
+// First argument is the backend endpoint. The SDK appends /rest and /auth itself —
 // do not include a path. The second argument is the branch's publishable key:
 // Amplify injects it as AMPLIFY_BACKEND_PUBLISHABLE_KEY,
 // `aws amplifygen3 backend publishable-key` creates one for a deployed branch, and
@@ -167,8 +165,7 @@ packs `auth-js`, `db-js`, `postgrest-js`, and `backend-client-js` into publish-r
 under `build/registry-tarballs/`, with a `manifest.json` (name, version, file, sha256).
 They are published under their workspace names (`@aws-amplifygen3/auth-js`,
 `@aws-amplifygen3/db-js`, `@aws-amplifygen3/postgrest-js`, `@aws-amplifygen3/backend-client-js`), with sibling
-dependencies pinned to the packed versions, and each version is `0.0.0-h<content hash>`.
-A registry uploads the tarballs as they are.
+dependencies pinned to the packed versions. A registry uploads the tarballs as they are.
 
 ## Testing
 
