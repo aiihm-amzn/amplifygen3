@@ -130,9 +130,10 @@ export type BackendAuthClientOptions = {
    *   page loads; an OAuth one is bound to a PKCE verifier only this browser holds. The stored
    *   session is readable by any script on the page, unlike an HTTP-only cookie.
    * - `'cookie'`, the default outside a browser and when the backend is on the page's own host
-   *   (any port: a local backend on `localhost:3000` behind a dev server on `localhost:5173`, or a
-   *   backend served under the app's own domain): the backend's HTTP-only cookie, as set by the
-   *   backend, which the browser keeps because it is first-party.
+   *   (any port: a local backend on `localhost:3000` behind a dev server on `localhost:5173`):
+   *   the backend's HTTP-only cookie, as set by the backend, which the browser keeps because it
+   *   is first-party. A deployed backend is on a host of its own, so a deployed app's browser
+   *   client gets `'token'`.
    */
   authMode?: 'token' | 'cookie'
   /**

@@ -346,7 +346,7 @@ function parsedHref(url: string): string {
 /**
  * The mode a browser client runs in when `authMode` is not set. A backend on the page's own host
  * (on any port, such as a local backend on `localhost:3000` behind a dev server on
- * `localhost:5173`, or a backend served under the app's own domain) is same-site, so the browser
+ * `localhost:5173`) is same-site, so the browser
  * keeps its session cookie: cookie mode. A backend on any other host gets token mode, because its
  * cookie is third-party to the page. A bare (non-browser) client is always in cookie mode.
  */
