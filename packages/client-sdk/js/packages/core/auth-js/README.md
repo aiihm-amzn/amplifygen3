@@ -461,7 +461,8 @@ header, with no browser cookies (`credentials: 'omit'`); the backend returns the
 sets in `X-AmplifyGen3-Set-Session`. This works on any frontend host, with no proxy. A backend on
 the page's own host, on any port, keeps its cookie first-party, so the client uses the
 browser's cookies there: a dev server on `http://localhost:5173` with a local backend on
-`http://localhost:3000`, or an app that serves its backend under its own domain.
+`http://localhost:3000`. A deployed backend is always on a host of its own, never under the
+app's host, so a deployed app runs in token mode in every environment.
 
 - `authMode: 'token' | 'cookie'` — left unset, `'token'` in a browser whose backend is on
   another host, `'cookie'` for a backend on the page's own host and outside a browser. Set it
@@ -475,11 +476,11 @@ browser's cookies there: a dev server on `http://localhost:5173` with a local ba
   default store it sits in `localStorage` under `<storageKey>:session`, where any script
   running on the app's origin can read it and use it until it expires or is revoked.
   `'sessionStorage'` and `'memory'` shorten how long it is kept, not who can read it. Keep
-  injected script out of the app (a strict Content-Security-Policy helps). If you need the
-  session out of script's reach, serve the backend on the app's own host (for example
-  behind the app's domain) so the client runs in cookie mode, which is the default there. A
-  backend on a same-site subdomain (`api.example.com` for an app on `example.com`) is not
-  detected as such; pin `authMode: 'cookie'` for it.
+  injected script out of the app (a strict Content-Security-Policy helps). A deployed app
+  cannot move the session out of script's reach: its backend is on a host of its own, so
+  there is no HTTP-only-cookie mode to turn on. Only a backend on the page's own host (the
+  local stack) gets cookie mode. A backend on a same-site subdomain (`api.example.com` for an
+  app on `example.com`) is not detected as such; pin `authMode: 'cookie'` for it.
 - **Redirect sign-ins** (OAuth, magic links, email verification, the hosted sign-in page)
   cannot carry a header. The backend hands a redirect's sign-in only to the **root** (`/`) of
   the return URL's origin, whatever path that URL names, so whoever asks for a sign-in link

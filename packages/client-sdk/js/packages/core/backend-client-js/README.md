@@ -305,8 +305,9 @@ backend on the page's own host (any port, such as a local backend on
 that way; `'cookie'` outside a browser) and `options.auth.sessionStore`
 (`'localStorage'` by default) control it; the auth-js README has the details. In token mode
 the session is in page-readable storage rather than an HTTP-only cookie, so script injected
-into the app can read it; serve the backend on the app's own host to keep it in the
-backend's cookie (the auth-js README, "The XSS tradeoff"). In a browser, a sign-in,
+into the app can read it. A deployed backend is always on a host of its own, so a deployed
+app runs in token mode in every environment, and no setting turns on the HTTP-only cookie
+(the auth-js README, "The XSS tradeoff"). In a browser, a sign-in,
 sign-out, or profile update in one tab is announced to the app's other tabs over a
 `BroadcastChannel`, which then re-read the shared cookie session; only the event name
 is sent, never a token. Opt out with `options.auth.crossTabSync: false`.
