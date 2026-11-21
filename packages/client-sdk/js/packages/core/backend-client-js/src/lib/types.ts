@@ -256,7 +256,7 @@ declare module '@aws-amplifygen3/postgrest-js' {
 }
 
 /**
- * Strips the internal `__InternalSupabase` metadata key from Database types.
+ * Strips the internal `__InternalAmplify` metadata key from Database types.
  * Useful for libraries defining generic constraints on Database types.
  *
  * @example Stripping internal metadata
@@ -264,4 +264,13 @@ declare module '@aws-amplifygen3/postgrest-js' {
  * type CleanDB = DatabaseWithoutInternals<Database>
  * ```
  */
-export type DatabaseWithoutInternals<DB> = Omit<DB, '__InternalSupabase'>
+export type DatabaseWithoutInternals<DB> = Omit<DB, '__InternalAmplify'>
+
+/**
+ * A schema name as upstream `@supabase/postgrest-js` constrains it: a key of `DB` other than
+ * its hardcoded `__InternalSupabase` metadata key. For a generic `DB`, TypeScript cannot prove
+ * a key without `__InternalAmplify` is also one without `__InternalSupabase`, so this intersects
+ * the two. For a concrete `DB` it is just `SchemaName`.
+ */
+export type UpstreamSchemaName<DB, SchemaName extends string> = SchemaName &
+  keyof Omit<DB, '__InternalSupabase'>
