@@ -111,16 +111,16 @@ export type { BearerClaims } from './lib/bearer'
 export function createClient<
   Database = any,
   SchemaNameOrClientOptions extends
-    | (string & keyof Omit<Database, '__InternalSupabase'>)
-    | { PostgrestVersion: string } = 'public' extends keyof Omit<Database, '__InternalSupabase'>
+    | (string & keyof Omit<Database, '__InternalAmplify'>)
+    | { PostgrestVersion: string } = 'public' extends keyof Omit<Database, '__InternalAmplify'>
     ? 'public'
-    : string & keyof Omit<Database, '__InternalSupabase'>,
-  SchemaName extends string & keyof Omit<Database, '__InternalSupabase'> =
-    SchemaNameOrClientOptions extends string & keyof Omit<Database, '__InternalSupabase'>
+    : string & keyof Omit<Database, '__InternalAmplify'>,
+  SchemaName extends string & keyof Omit<Database, '__InternalAmplify'> =
+    SchemaNameOrClientOptions extends string & keyof Omit<Database, '__InternalAmplify'>
       ? SchemaNameOrClientOptions
-      : 'public' extends keyof Omit<Database, '__InternalSupabase'>
+      : 'public' extends keyof Omit<Database, '__InternalAmplify'>
         ? 'public'
-        : string & keyof Omit<Omit<Database, '__InternalSupabase'>, '__InternalSupabase'>,
+        : string & keyof Omit<Omit<Database, '__InternalAmplify'>, '__InternalAmplify'>,
 >(
   backendUrl: string,
   publishableKey: string,
@@ -129,16 +129,16 @@ export function createClient<
 export function createClient<
   Database = any,
   SchemaNameOrClientOptions extends
-    | (string & keyof Omit<Database, '__InternalSupabase'>)
-    | { PostgrestVersion: string } = 'public' extends keyof Omit<Database, '__InternalSupabase'>
+    | (string & keyof Omit<Database, '__InternalAmplify'>)
+    | { PostgrestVersion: string } = 'public' extends keyof Omit<Database, '__InternalAmplify'>
     ? 'public'
-    : string & keyof Omit<Database, '__InternalSupabase'>,
-  SchemaName extends string & keyof Omit<Database, '__InternalSupabase'> =
-    SchemaNameOrClientOptions extends string & keyof Omit<Database, '__InternalSupabase'>
+    : string & keyof Omit<Database, '__InternalAmplify'>,
+  SchemaName extends string & keyof Omit<Database, '__InternalAmplify'> =
+    SchemaNameOrClientOptions extends string & keyof Omit<Database, '__InternalAmplify'>
       ? SchemaNameOrClientOptions
-      : 'public' extends keyof Omit<Database, '__InternalSupabase'>
+      : 'public' extends keyof Omit<Database, '__InternalAmplify'>
         ? 'public'
-        : string & keyof Omit<Omit<Database, '__InternalSupabase'>, '__InternalSupabase'>,
+        : string & keyof Omit<Omit<Database, '__InternalAmplify'>, '__InternalAmplify'>,
 >(
   backendUrl: string,
   options: ServiceClientOptions<SchemaName>
@@ -204,16 +204,16 @@ export function createClient(
 export function createClientFromEnv<
   Database = any,
   SchemaNameOrClientOptions extends
-    | (string & keyof Omit<Database, '__InternalSupabase'>)
-    | { PostgrestVersion: string } = 'public' extends keyof Omit<Database, '__InternalSupabase'>
+    | (string & keyof Omit<Database, '__InternalAmplify'>)
+    | { PostgrestVersion: string } = 'public' extends keyof Omit<Database, '__InternalAmplify'>
     ? 'public'
-    : string & keyof Omit<Database, '__InternalSupabase'>,
-  SchemaName extends string & keyof Omit<Database, '__InternalSupabase'> =
-    SchemaNameOrClientOptions extends string & keyof Omit<Database, '__InternalSupabase'>
+    : string & keyof Omit<Database, '__InternalAmplify'>,
+  SchemaName extends string & keyof Omit<Database, '__InternalAmplify'> =
+    SchemaNameOrClientOptions extends string & keyof Omit<Database, '__InternalAmplify'>
       ? SchemaNameOrClientOptions
-      : 'public' extends keyof Omit<Database, '__InternalSupabase'>
+      : 'public' extends keyof Omit<Database, '__InternalAmplify'>
         ? 'public'
-        : string & keyof Omit<Omit<Database, '__InternalSupabase'>, '__InternalSupabase'>,
+        : string & keyof Omit<Omit<Database, '__InternalAmplify'>, '__InternalAmplify'>,
 >(
   options?: BackendClientOptions<SchemaName>
 ): BackendClient<Database, SchemaNameOrClientOptions, SchemaName>
