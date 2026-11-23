@@ -667,7 +667,9 @@ export interface ServerAdmin {
    * Every sign-in the user tries afterwards (password, emailed link or code, OAuth) is refused
    * with `403` code `BANNED_USER`, and the ban also signs them out: all of their sessions end and
    * their OAuth-provider tokens are revoked, long-lived `offline_access` refresh tokens included.
-   * A JWT they already hold stays valid until it expires, as after {@link revokeUserSessions}.
+   * A JWT they already hold stops working once its session is gone: a deployed backend refuses it
+   * within 30 seconds, as after {@link revokeUserSessions}; the local backend accepts it until it
+   * expires.
    *
    * A ban has no expiry. `reason` is an operator note, stored as `banReason` (null when omitted)
    * and returned by the admin reads; the user never sees it. They see the auth server's fixed

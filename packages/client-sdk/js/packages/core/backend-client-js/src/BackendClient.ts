@@ -8,7 +8,6 @@ import { PostgrestClient } from '@aws-amplifygen3/postgrest-js'
 import { type PostgrestFilterBuilder } from '@aws-amplifygen3/postgrest-js'
 import { type PostgrestQueryBuilder } from '@aws-amplifygen3/postgrest-js'
 
-import { keyAudienceOrigin } from './lib/apiKey'
 import { AUTH_PATH } from './lib/constants'
 import { DEFAULT_AUTH_OPTIONS } from './lib/constants'
 import { DEFAULT_DB_OPTIONS } from './lib/constants'
@@ -249,7 +248,6 @@ export default class BackendClient<
         ? signedBaseUrlRefusal(baseUrl, {
             rootPath: '',
             label: 'backendUrl',
-            keyAudience: publishableKey ? keyAudienceOrigin(publishableKey) : undefined,
           })
         : null
 
