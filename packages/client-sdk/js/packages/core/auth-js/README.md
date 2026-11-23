@@ -620,6 +620,18 @@ The AWS SDK packages that SigV4 signing needs (`createServerAdmin`, and the data
 `awsCredentialsProvider`) are regular dependencies, so no extra install is needed. They are
 dynamic-imported, so they load only when a request is signed.
 
+### Supported runtimes and bundlers
+
+The package is built to ES2022 (class and private fields, optional chaining, `??`, `||=`), so a
+bundler must parse ES2022 in `node_modules`:
+
+- **Supported:** webpack 5, Next.js 15.5+ (webpack or Turbopack), Vite, esbuild, Rollup, Parcel 2,
+  and React Native through Metro (its Babel transform covers `node_modules`).
+- **Node:** 22.12 or later (`engines`).
+- **Browsers:** Chrome 85+, Edge 85+, Firefox 90+, Safari 14.1+ (private fields, logical assignment).
+- **Not supported:** webpack 4 and other tools on its older parser, unless they transpile
+  `node_modules` with Babel; the build fails with `Module parse failed: Unexpected token`.
+
 Most callers reach this package through
 [`@aws-amplifygen3/backend-client-js`](../backend-client-js/README.md) as `backend.auth`, which
 constructs it against `<baseUrl>/auth`. Given the status caveat above, if you
