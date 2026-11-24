@@ -65,14 +65,49 @@ validates it and injects a minted `anon` JWT. For RLS bypass, SigV4-sign the req
 `@aws-amplifygen3/auth-js/server`): the signature alone makes the caller `service_role`, locally as on a deployed backend (locally the SDK signs
 with placeholder credentials). There are no secret keys.
 
-A signature names an AWS Region, and a deployed backend's URL has none, so the SDK reads the
-signing Region from `AWS_REGION`, then `AWS_DEFAULT_REGION`. A script outside AWS must set
-`AWS_REGION` to the app's Region, or every signed call fails before it is sent with
-`Cannot determine the SigV4 signing region`. `createServerAdmin` also takes a `region` option.
-A client without a key can't make `auth` calls, and the browser client's `auth.admin` methods
-throw `AuthPluginNotEnabledError`; manage users with `createServerAdmin`.
-
 Row-level security is the enforcement mechanism on the Aurora and Local engines.
+
+### Server code that runs as `service_role`
+
+Server code that manages users, or reads every user's rows, runs as `service_role`, which
+bypasses RLS. The SDK signs each of its requests with AWS credentials, and it sends no key.
+
+- `createServerAdmin` from `@aws-amplifygen3/auth-js/server` creates, lists, changes, bans and
+  deletes users, and ends their sessions. See the [auth-js README](./packages/core/auth-js/README.md)
+  for its methods. Without an `awsCredentialsProvider` it uses the default AWS provider chain.
+- `createClient` with an `awsCredentialsProvider` and no key reads and writes every row. The
+  example below gets its provider from `@aws-sdk/credential-providers`, which you install
+  separately.
+
+```ts
+import { createServerAdmin } from '@aws-amplifygen3/auth-js/server'
+import { createClient } from '@aws-amplifygen3/backend-client-js'
+import { fromNodeProviderChain } from '@aws-sdk/credential-providers'
+
+// Server code only: both clients bypass row level security.
+const admin = createServerAdmin({ baseUrl: `${process.env.AMPLIFY_BACKEND_URL}/auth` })
+const { data, error } = await admin.listUsers({ limit: 50, offset: 0 })
+
+const db = createClient(process.env.AMPLIFY_BACKEND_URL!, {
+  awsCredentialsProvider: fromNodeProviderChain(),
+})
+const { count } = await db.from('notes').select('*', { count: 'exact', head: true })
+```
+
+> **Warning:** A `service_role` client can read and change every row, and `createServerAdmin`
+> can change every user. Keep both in server code, and never put AWS credentials in browser code
+> or in a `NEXT_PUBLIC_*` or `VITE_*` variable.
+
+On a deployed backend, the signer must be an identity in the backend's AWS account with the
+`amplifygen3:Connect` permission, and deployed server code signs as its environment's role. A
+signature names an AWS Region, and a deployed backend's URL has none, so the SDK reads the
+signing Region from `AWS_REGION`, then `AWS_DEFAULT_REGION`. A script on your computer must set
+`AWS_REGION` to the app's Region, such as `us-east-2`, or every signed call fails before it is
+sent with `Cannot determine the SigV4 signing region`. `createServerAdmin` also takes the Region
+as its `region` option. On the local backend, the same code works without AWS credentials.
+
+A client without a key can't make `auth` calls, and the `auth.admin` methods on a client from
+`createClient` throw `AuthPluginNotEnabledError`, so manage users with `createServerAdmin`.
 
 ### `service_role` without the SDK (curl, Postman)
 
@@ -187,6 +222,23 @@ Pass options as the third argument, as in
 | `webTokenProvider`       | Returns a user token your app already holds, sent instead of the session's token. Can't be combined with `awsCredentialsProvider`.                                                                                                              |
 | `awsCredentialsProvider` | AWS credentials that SigV4-sign each request, making the client `service_role`. Server code only.                                                                                                                                               |
 | `local`                  | Treats the backend as local. Loopback hosts are detected automatically; set this only for a host name of your own.                                                                                                                              |
+
+### Client methods
+
+| Method            | What it does                                                                                                                               |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `from(table)`     | Reads and writes the rows of a table or view through the Data API, with PostgREST-style filters.                                           |
+| `rpc(name, args)` | Calls a database function in the client's schema (`public` unless `db.schema` says otherwise).                                             |
+| `schema(name)`    | Returns a Data API client for another schema. The schema must be one the backend exposes.                                                  |
+| `auth`            | Signs users up, in and out, and reads the current session, such as with `auth.signIn.email` and `auth.getSession`. See the auth-js README. |
+
+Data API and auth calls resolve to an object with `data` and `error`, so check `error` instead
+of catching an exception. The exceptions are a query that opts in with `.throwOnError()`, and
+an auth method for a feature the SDK doesn't serve (SSO, anonymous sign-in, phone OTP, and the
+`auth.admin` methods), which throws `AuthPluginNotEnabledError`.
+
+To check queries against your schema, pass a generated `Database` type, as in
+`createClient<Database>(backendUrl, publishableKey)`.
 
 For a standalone data-only client, skip the composed client:
 
