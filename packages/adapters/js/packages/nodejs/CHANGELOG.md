@@ -1,5 +1,17 @@
 # @aws-amplifygen3/adapter-nodejs
 
+## 1.0.0
+
+### Major Changes
+
+- First stable release, 1.0.0.
+
+### Patch Changes
+
+- Updated dependencies
+  - @aws-amplifygen3/deployment-manifest@1.0.0
+  - @aws-amplifygen3/nodejs-server-runtime@1.0.0
+
 ## 0.1.12
 
 ### Patch Changes

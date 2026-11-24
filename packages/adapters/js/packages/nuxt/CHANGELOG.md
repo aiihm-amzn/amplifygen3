@@ -1,5 +1,16 @@
 # @aws-amplifygen3/adapter-nuxt
 
+## 1.0.0
+
+### Major Changes
+
+- First stable release, 1.0.0.
+
+### Patch Changes
+
+- Updated dependencies
+  - @aws-amplifygen3/deployment-manifest@1.0.0
+
 ## 0.1.5
 
 ### Patch Changes
