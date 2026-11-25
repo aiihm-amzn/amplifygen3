@@ -381,8 +381,15 @@ function createSpreadableRequest(
   url: string,
   method: string,
   headers: Headers,
+  body: ReadableStream<Uint8Array> | null,
 ): Request {
-  const request = new Request(url, { method, headers });
+  const hasBody = body !== null && method !== "GET" && method !== "HEAD";
+  const init: RequestInit & { duplex?: "half" } = {
+    method,
+    headers,
+    ...(hasBody ? { body, duplex: "half" } : {}),
+  };
+  const request = new Request(url, init);
   const own = (value: unknown): PropertyDescriptor => ({
     value,
     enumerable: true,
@@ -476,7 +483,8 @@ async function invokeMiddleware(
   } catch (err) {
     if (
       err instanceof TypeError &&
-      /reading 'url'|Cannot read propert/.test(err.message)
+      /reading 'url'|Cannot read propert/.test(err.message) &&
+      !nextRequest.bodyUsed
     ) {
       return callAdapter();
     }
@@ -497,6 +505,7 @@ export function createHandler(
         request.url,
         request.method,
         request.headers,
+        request.body,
       );
 
       const response = await invokeMiddleware(
