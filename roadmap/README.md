@@ -39,8 +39,8 @@ A: Because job zero is security and operational stability, we can't provide spec
 **Q: What do the roadmap categories mean?**
 
 - **Just shipped** - released and generally available.
-- **Coming soon** - committed, with the scope settled. We're finishing and hardening it, so what's listed is close to what will ship.
-- **We're working on it** - committed and actively being built, but the scope is still taking shape, so the specifics can change.
+- **Coming soon** - the scope is settled, and we're finishing and hardening it, so what's listed is close to what will ship.
+- **We're working on it** - actively being built, with the scope still taking shape, so the specifics can change.
 - **Researching** - We're thinking about it. This might mean we're still designing, or thinking through how this might work. This is a great phase to tell us how you want to see something implemented! We'd love to see your use case or design ideas here.
 
 **Q: Is everything on the roadmap?**

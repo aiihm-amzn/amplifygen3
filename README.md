@@ -2,6 +2,10 @@
 
 Open-source packages for AWS Amplify Gen 3.
 
+## Roadmap
+
+See what we've shipped and what's coming next on the [AWS Amplify roadmap](roadmap/), and open an issue to request or vote on features.
+
 ## Repository layout
 
 Each package family is a self-contained npm workspace with its own lockfile,
