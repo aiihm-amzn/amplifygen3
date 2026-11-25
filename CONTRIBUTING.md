@@ -145,6 +145,19 @@ when the repository variable `PUBLISH_ENABLED` is `true`, so unsetting it pauses
 publishing. Only `main` can version or publish; a run from any other branch does
 neither.
 
+The job that opens the "Version Packages" pull request runs only when the
+repository variable `VERSION_PR_ENABLED` is `true`, because it needs GitHub
+Actions to be allowed to create pull requests in this repository. While that
+variable is unset, a maintainer opens the version pull request by hand:
+
+```bash
+git switch -c version-packages origin/main
+cd packages/adapters/js && npm run version   # consumes the changesets
+git commit -am "chore: version packages" && git push -u origin version-packages
+```
+
+Merging it stages the bumped packages, exactly as the automated pull request would.
+
 Releases are staged, not published directly. When a "version packages" pull
 request is merged, the workflow runs `npm stage publish` for every package
 whose version is not yet on the registry, in dependency order, and writes the

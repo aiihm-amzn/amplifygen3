@@ -42,6 +42,13 @@ name: release
 # without editing this file. With nothing pending (no changesets, every
 # version already on the registry) a run versions nothing and stages nothing.
 #
+# The version job runs only when the repository variable VERSION_PR_ENABLED
+# is "true". It opens the "Version Packages" pull request with GITHUB_TOKEN,
+# which needs "Allow GitHub Actions to create and approve pull requests" in
+# the repository's Actions settings. Until that is allowed, leave the variable
+# unset and open the version pull request by hand: on a branch, run
+# `npm run version` in packages/adapters/js, commit, and open a pull request.
+#
 # Only main publishes: the version and publish jobs check github.ref, so a
 # workflow_dispatch from any other branch versions nothing and publishes
 # nothing. The same rule is enforced outside this file by the `release`
@@ -88,7 +95,11 @@ jobs:
 
   version:
     needs: mode
-    if: needs.mode.outputs.mode == 'version' && github.ref == 'refs/heads/main'
+    # Skipped (not failed) when VERSION_PR_ENABLED is unset; see the header.
+    if: >-
+      needs.mode.outputs.mode == 'version' &&
+      github.ref == 'refs/heads/main' &&
+      vars.VERSION_PR_ENABLED == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
