@@ -63,6 +63,11 @@ jobs:
   # version PR was merged), or nothing.
   mode:
     runs-on: ubuntu-latest
+    # Checkout needs read access: with the workflow-level `permissions: {}`
+    # and no grant here, the token cannot read this private repository and
+    # checkout fails with "repository not found".
+    permissions:
+      contents: read
     outputs:
       mode: ${{ steps.select.outputs.mode }}
     steps:
