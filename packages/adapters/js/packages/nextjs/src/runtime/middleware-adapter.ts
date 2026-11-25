@@ -453,7 +453,10 @@ async function invokeMiddleware(
       url: nextRequest.url,
       method: nextRequest.method,
       headers: toHeaderRecord(nextRequest.headers),
-      body: nextRequest.body,
+      body:
+        nextRequest.body === null
+          ? null
+          : new Uint8Array(await nextRequest.arrayBuffer()),
     };
     const result = await (
       middleware as (arg: {
@@ -484,7 +487,8 @@ async function invokeMiddleware(
     if (
       err instanceof TypeError &&
       /reading 'url'|Cannot read propert/.test(err.message) &&
-      !nextRequest.bodyUsed
+      !nextRequest.bodyUsed &&
+      nextRequest.body?.locked !== true
     ) {
       return callAdapter();
     }

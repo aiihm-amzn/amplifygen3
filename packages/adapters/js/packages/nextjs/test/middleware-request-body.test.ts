@@ -46,10 +46,12 @@ describe("createHandler — request body", () => {
     );
   });
 
-  it("passes the body stream to adapter-contract middleware", async () => {
+  it("passes the body to adapter-contract middleware as bytes", async () => {
     let seen = "";
+    let isBytes = false;
     const handler = createHandler(
-      async (arg: { request: { body: ReadableStream<Uint8Array> | null } }) => {
+      async (arg: { request: { body: BodyInit | null } }) => {
+        isBytes = arg.request.body instanceof Uint8Array;
         seen = await new Response(arg.request.body).text();
         return { response: undefined };
       },
@@ -59,6 +61,7 @@ describe("createHandler — request body", () => {
     await handler(post("payload"));
 
     expect(seen).toBe("payload");
+    expect(isBytes).toBe(true);
   });
 
   it("delivers a large body intact", async () => {
@@ -117,6 +120,91 @@ describe("createHandler — request body", () => {
     consoleError.mockRestore();
   });
 
+  it("reports the original error when middleware locked the body before failing", async () => {
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
+    const handler = createHandler(async (request: Request) => {
+      request.body?.getReader();
+      throw new TypeError("Cannot read properties of undefined (reading 'x')");
+    });
+
+    const res = await handler(post("payload"));
+
+    expect(res.status).toBe(500);
+    expect(String(consoleError.mock.calls[0]?.[1])).toContain("reading 'x'");
+    consoleError.mockRestore();
+  });
+
+  it.each(["PUT", "PATCH", "DELETE"])(
+    "passes a %s body to adapter-contract middleware",
+    async (method) => {
+      let seen = "";
+      const handler = createHandler(
+        async (arg: { request: { body: BodyInit | null } }) => {
+          seen = await new Response(arg.request.body).text();
+          return { response: undefined };
+        },
+        { contract: "adapter" },
+      );
+
+      await handler(
+        new Request("https://example.com/mw/body", { method, body: "payload" }),
+      );
+
+      expect(seen).toBe("payload");
+    },
+  );
+
+  it.each(["GET", "HEAD"])(
+    "gives adapter-contract middleware no body for a %s request",
+    async (method) => {
+      let body: unknown = "unset";
+      const handler = createHandler(
+        async (arg: { request: { body: unknown } }) => {
+          body = arg.request.body;
+          return { response: undefined };
+        },
+        { contract: "adapter" },
+      );
+
+      await handler(new Request("https://example.com/mw/body", { method }));
+
+      expect(body).toBeNull();
+    },
+  );
+
+  it.each(["web", "adapter"] as const)(
+    "answers when %s-contract middleware returns without reading a large body",
+    async (contract) => {
+      const handler = createHandler(
+        async () => (contract === "adapter" ? { response: undefined } : null),
+        { contract },
+      );
+
+      const res = await handler(post("x".repeat(2 * 1024 * 1024)));
+
+      expect(res.headers.get("x-amplify-middleware-result")).toBe(
+        "unmodifiedRequest",
+      );
+    },
+  );
+
+  it("delivers a multi-MiB body to adapter-contract middleware in full", async () => {
+    let length = -1;
+    const handler = createHandler(
+      async (arg: { request: { body: Uint8Array | null } }) => {
+        length = arg.request.body?.byteLength ?? 0;
+        return { response: undefined };
+      },
+      { contract: "adapter" },
+    );
+
+    await handler(post("x".repeat(5 * 1024 * 1024)));
+
+    expect(length).toBe(5 * 1024 * 1024);
+  });
+
   it.each(["GET", "HEAD"])("gives a %s request no body", async (method) => {
     let body: ReadableStream<Uint8Array> | null | undefined;
     const handler = createHandler(
@@ -165,6 +253,56 @@ describe("createHandler — request body", () => {
       method: "POST",
       type: "application/json",
     });
+  });
+
+  it("lets adapter-contract middleware build a Request from the body without duplex", async () => {
+    let seen = "";
+    const handler = createHandler(
+      async (arg: {
+        request: {
+          url: string;
+          method: string;
+          body: BodyInit | null;
+        };
+      }) => {
+        const rebuilt = new Request(arg.request.url, {
+          method: arg.request.method,
+          body: arg.request.body,
+        });
+        seen = await rebuilt.text();
+        return { response: undefined };
+      },
+      { contract: "adapter" },
+    );
+
+    await handler(post("payload"));
+
+    expect(seen).toBe("payload");
+  });
+
+  it("lets adapter-contract middleware build a Request from an empty POST body", async () => {
+    let seen = "unset";
+    const handler = createHandler(
+      async (arg: {
+        request: {
+          url: string;
+          method: string;
+          body: BodyInit | null;
+        };
+      }) => {
+        const rebuilt = new Request(arg.request.url, {
+          method: arg.request.method,
+          body: arg.request.body,
+        });
+        seen = await rebuilt.text();
+        return { response: undefined };
+      },
+      { contract: "adapter" },
+    );
+
+    await handler(post(""));
+
+    expect(seen).toBe("");
   });
 });
 
