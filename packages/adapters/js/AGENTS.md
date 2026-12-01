@@ -46,6 +46,41 @@ npm run generate-types -w packages/deployment-manifest
 cd packages/nextjs && npm pack --dry-run
 ```
 
+## Building an App on Amplify
+
+An app builds on Amplify with the command in `deploy.build` of its
+`amplify.jsonc`, and the adapter writes `.amplify/` (`deploy.output_directory`).
+Next.js and Node.js have their own build command; the other adapters are wired
+into the framework's config, so the app's own build script runs them.
+
+| Adapter   | Set up in the app                                                      | `deploy.build`                              |
+| --------- | ---------------------------------------------------------------------- | ------------------------------------------- |
+| Next.js   | Install `@aws-amplifygen3/adapter-nextjs`                              | `npx @aws-amplifygen3/adapter-nextjs build` |
+| Node.js   | Install `@aws-amplifygen3/adapter-nodejs`; name the server entrypoint  | `npx @aws-amplifygen3/adapter-nodejs build` |
+| Astro     | `adapter: amplify()` in `astro.config.mjs`                             | `npm run build` (`astro build`)             |
+| Nuxt      | `nitro.preset: "@aws-amplifygen3/adapter-nuxt/nitro.config"`           | `npm run build` (`nuxt build`)              |
+| SvelteKit | `adapter()` in the `sveltekit()` Vite plugin (Kit 3) or `svelte.config.js` (Kit 2) | `npm run build` (`vite build`)              |
+
+- Next.js: the build command detects the Next.js version, and works on every
+  supported version. On 16.2 and later, an app can instead set `adapterPath` in
+  `next.config.js` and build with `npm run build` (`next build`).
+- Node.js: the command runs the app's own `build` script first, when it has
+  one. It infers nothing: the entrypoint comes from `--entrypoint` or
+  `servers.<name>.entrypoint` in `amplify.jsonc`; see its README.
+- Each package's README is the source for its setup; update the README and
+  this table together when a build command changes.
+
+```jsonc
+// amplify.jsonc for a Next.js app
+{
+  "deploy": {
+    "install": "npm ci",
+    "build": "npx @aws-amplifygen3/adapter-nextjs build",
+    "output_directory": ".amplify",
+  },
+}
+```
+
 ## The Output Contract
 
 - The deployment manifest's JSON Schema,
