@@ -56,7 +56,7 @@ into the framework's config, so the app's own build script runs them.
 | Adapter                                                                                  | Set up in the app                                                                                                                | `deploy.build`                              |
 | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
 | [Next.js](https://docs.aws.amazon.com/amplify/latest/userguide/ssr-amplify-support.html) | Install `@aws-amplifygen3/adapter-nextjs`                                                                                        | `npx @aws-amplifygen3/adapter-nextjs build` |
-| Node.js                                                                                  | Install `@aws-amplifygen3/adapter-nodejs`; name the server entrypoint                                                            | `npx @aws-amplifygen3/adapter-nodejs build` |
+| Node.js servers (Express, Fastify, Hono, Nest)                                           | Install `@aws-amplifygen3/adapter-nodejs`; name the server entrypoint                                                            | `npx @aws-amplifygen3/adapter-nodejs build` |
 | [Astro](https://docs.aws.amazon.com/amplify/latest/userguide/astro-support.html)         | Install `@aws-amplifygen3/adapter-astro`; `adapter: amplify()` in `astro.config.mjs`                                             | `npm run build` (`astro build`)             |
 | [Nuxt](https://docs.aws.amazon.com/amplify/latest/userguide/nuxt-support.html)           | Install `@aws-amplifygen3/adapter-nuxt`; set `nitro.preset` to `"@aws-amplifygen3/adapter-nuxt/nitro.config"`                    | `npm run build` (`nuxt build`)              |
 | [SvelteKit](https://docs.aws.amazon.com/amplify/latest/userguide/sveltekit-support.html) | Install `@aws-amplifygen3/adapter-sveltekit`; `adapter()` in the `sveltekit()` Vite plugin (Kit 3) or `svelte.config.js` (Kit 2) | `npm run build` (`vite build`)              |
@@ -69,9 +69,12 @@ into the framework's config, so the app's own build script runs them.
 - Node.js: the command runs the app's own `build` script first, when it has
   one. It infers nothing: the entrypoint comes from `--entrypoint` or
   `servers.<name>.entrypoint` in `amplify.jsonc`; see its README.
-- Only the frameworks in this table are supported. Don't tell a user that
-  another framework, such as Remix, TanStack Start, SolidStart or Analog, is
-  supported, and don't add an adapter for one without asking.
+- Only the frameworks in this table are supported. `adapter-nodejs` is for
+  plain Node.js HTTP servers, such as Express, Fastify, Hono and Nest. Don't
+  tell a user that a full-stack framework without its own adapter here, such as
+  React Router, Remix, TanStack Start, SolidStart or Analog, is supported, even
+  if it builds with `adapter-nodejs`, and don't add an adapter for one without
+  asking.
 - The adapter names link to the Amplify user guide's page for that framework.
   The guide has no Node.js page yet; use the package README.
 - Each package's README is the source for its setup; update the README and
