@@ -73,6 +73,21 @@ describe('data request CORS coverage', () => {
   const queries = [
     ['select', (client: ReturnType<typeof createClient>) => client.from('widgets').select()],
     [
+      'single',
+      (client: ReturnType<typeof createClient>) => client.from('widgets').select().single(),
+    ],
+    ['csv', (client: ReturnType<typeof createClient>) => client.from('widgets').select().csv()],
+    [
+      'explain text',
+      (client: ReturnType<typeof createClient>) => client.from('widgets').select().explain(),
+    ],
+    [
+      'explain json',
+      (client: ReturnType<typeof createClient>) =>
+        client.from('widgets').select().explain({ format: 'json' }),
+    ],
+
+    [
       'count',
       (client: ReturnType<typeof createClient>) =>
         client.from('widgets').select('*', { count: 'exact' }),
@@ -119,9 +134,17 @@ describe('data request CORS coverage', () => {
     await query(client)
     expect(requests).toHaveLength(1)
     const allowed = corsHeaders['Access-Control-Allow-Headers'].toLowerCase().split(/,\s*/)
-    for (const name of requests[0].keys()) {
-      // Origin is browser-controlled; Accept and the language headers are CORS-safelisted.
-      if (['origin', 'accept', 'accept-language', 'content-language'].includes(name)) continue
+    for (const [name, value] of requests[0]) {
+      // Origin is browser-controlled. Accept is checked: explain() uses a non-safelisted value.
+      if (['origin', 'accept-language', 'content-language'].includes(name)) continue
+      if (name === 'accept') {
+        // Fetch's safelist is value-dependent: explain() includes quotes, unlike CSV/single.
+        const unsafe = [...value].some((char) => {
+          const code = char.charCodeAt(0)
+          return (code < 0x20 && code !== 0x09) || code === 0x7f || '"():<>?@[\\]{}'.includes(char)
+        })
+        if (new TextEncoder().encode(value).length <= 128 && !unsafe) continue
+      }
       expect(allowed, `CORS must allow ${name}`).toContain(name)
     }
   })

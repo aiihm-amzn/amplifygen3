@@ -30,6 +30,7 @@
  * These headers need to be included in CORS configuration to prevent preflight failures.
  *
  * Headers:
+ * - accept: Query plan media types contain quotes and are not CORS-safelisted
  * - authorization: Bearer token for authentication
  * - x-client-info: Library version information
  * - apikey: backend publishable key
@@ -39,6 +40,7 @@
  * - prefer: Count, mutation return mode and other data request preferences
  */
 const SDK_HEADERS = [
+  'accept',
   'authorization',
   'x-client-info',
   'apikey',
