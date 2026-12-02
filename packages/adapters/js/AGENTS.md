@@ -159,11 +159,11 @@ Never:
   and code that runs in compute in `src/runtime/`; the runtime files are
   bundled into the app's output with esbuild, not run from the package.
 - `packages/nextjs/`: supports Next.js `>=15.5.15 <16 || >=16.2.0` (its
-  `next` peer dependency). Don't tell a user an older version, or 16.0 to
-  16.1, is supported. Next.js 16.2 and later use the native adapter in
-  `src/adapter.ts`; older versions take the OpenNext compatibility path in
-  `src/opennext/`, which transforms a standalone build. That code path still
-  handles versions back to 14.2, but they are outside the supported range.
+  `next` peer dependency): Next.js 15 from 15.5.15, and 16.2 and later. Don't
+  tell a user 16.0 to 16.1, or anything older than 15.5.15, is supported.
+  Next.js 16.2 and later use the native adapter in `src/adapter.ts`; Next.js 15
+  takes the OpenNext compatibility path in `src/opennext/`, which transforms a
+  standalone build.
 - `packages/deployment-manifest/`: the manifest schema, generated types,
   validator, regex check and local hosting emulator.
 - `packages/nodejs-server-runtime/`: the shared compute server runtime and its
