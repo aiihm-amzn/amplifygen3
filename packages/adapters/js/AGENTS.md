@@ -53,13 +53,13 @@ An app builds on Amplify with the command in `deploy.build` of its
 Next.js and Node.js have their own build command; the other adapters are wired
 into the framework's config, so the app's own build script runs them.
 
-| Adapter   | Set up in the app                                                                  | `deploy.build`                              |
-| --------- | ---------------------------------------------------------------------------------- | ------------------------------------------- |
-| Next.js   | Install `@aws-amplifygen3/adapter-nextjs`                                          | `npx @aws-amplifygen3/adapter-nextjs build` |
-| Node.js   | Install `@aws-amplifygen3/adapter-nodejs`; name the server entrypoint              | `npx @aws-amplifygen3/adapter-nodejs build` |
-| Astro     | `adapter: amplify()` in `astro.config.mjs`                                         | `npm run build` (`astro build`)             |
-| Nuxt      | `nitro.preset: "@aws-amplifygen3/adapter-nuxt/nitro.config"`                       | `npm run build` (`nuxt build`)              |
-| SvelteKit | `adapter()` in the `sveltekit()` Vite plugin (Kit 3) or `svelte.config.js` (Kit 2) | `npm run build` (`vite build`)              |
+| Adapter                                                                                  | Set up in the app                                                                  | `deploy.build`                              |
+| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------- |
+| [Next.js](https://docs.aws.amazon.com/amplify/latest/userguide/ssr-amplify-support.html) | Install `@aws-amplifygen3/adapter-nextjs`                                          | `npx @aws-amplifygen3/adapter-nextjs build` |
+| Node.js                                                                                  | Install `@aws-amplifygen3/adapter-nodejs`; name the server entrypoint              | `npx @aws-amplifygen3/adapter-nodejs build` |
+| [Astro](https://docs.aws.amazon.com/amplify/latest/userguide/astro-support.html)         | `adapter: amplify()` in `astro.config.mjs`                                         | `npm run build` (`astro build`)             |
+| [Nuxt](https://docs.aws.amazon.com/amplify/latest/userguide/nuxt-support.html)           | `nitro.preset: "@aws-amplifygen3/adapter-nuxt/nitro.config"`                       | `npm run build` (`nuxt build`)              |
+| [SvelteKit](https://docs.aws.amazon.com/amplify/latest/userguide/sveltekit-support.html) | `adapter()` in the `sveltekit()` Vite plugin (Kit 3) or `svelte.config.js` (Kit 2) | `npm run build` (`vite build`)              |
 
 - Next.js: the build command detects the Next.js version, and works on every
   supported version. On 16.2 and later, an app can instead set `adapterPath` in
@@ -67,6 +67,8 @@ into the framework's config, so the app's own build script runs them.
 - Node.js: the command runs the app's own `build` script first, when it has
   one. It infers nothing: the entrypoint comes from `--entrypoint` or
   `servers.<name>.entrypoint` in `amplify.jsonc`; see its README.
+- The adapter names link to the Amplify user guide's page for that framework.
+  The guide has no Node.js page yet; use the package README.
 - Each package's README is the source for its setup; update the README and
   this table together when a build command changes.
 
