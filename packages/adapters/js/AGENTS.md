@@ -53,20 +53,25 @@ An app builds on Amplify with the command in `deploy.build` of its
 Next.js and Node.js have their own build command; the other adapters are wired
 into the framework's config, so the app's own build script runs them.
 
-| Adapter                                                                                  | Set up in the app                                                                  | `deploy.build`                              |
-| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------- |
-| [Next.js](https://docs.aws.amazon.com/amplify/latest/userguide/ssr-amplify-support.html) | Install `@aws-amplifygen3/adapter-nextjs`                                          | `npx @aws-amplifygen3/adapter-nextjs build` |
-| Node.js                                                                                  | Install `@aws-amplifygen3/adapter-nodejs`; name the server entrypoint              | `npx @aws-amplifygen3/adapter-nodejs build` |
-| [Astro](https://docs.aws.amazon.com/amplify/latest/userguide/astro-support.html)         | `adapter: amplify()` in `astro.config.mjs`                                         | `npm run build` (`astro build`)             |
-| [Nuxt](https://docs.aws.amazon.com/amplify/latest/userguide/nuxt-support.html)           | `nitro.preset: "@aws-amplifygen3/adapter-nuxt/nitro.config"`                       | `npm run build` (`nuxt build`)              |
-| [SvelteKit](https://docs.aws.amazon.com/amplify/latest/userguide/sveltekit-support.html) | `adapter()` in the `sveltekit()` Vite plugin (Kit 3) or `svelte.config.js` (Kit 2) | `npm run build` (`vite build`)              |
+| Adapter                                                                                  | Set up in the app                                                                                                                | `deploy.build`                              |
+| ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| [Next.js](https://docs.aws.amazon.com/amplify/latest/userguide/ssr-amplify-support.html) | Install `@aws-amplifygen3/adapter-nextjs`                                                                                        | `npx @aws-amplifygen3/adapter-nextjs build` |
+| Node.js                                                                                  | Install `@aws-amplifygen3/adapter-nodejs`; name the server entrypoint                                                            | `npx @aws-amplifygen3/adapter-nodejs build` |
+| [Astro](https://docs.aws.amazon.com/amplify/latest/userguide/astro-support.html)         | Install `@aws-amplifygen3/adapter-astro`; `adapter: amplify()` in `astro.config.mjs`                                             | `npm run build` (`astro build`)             |
+| [Nuxt](https://docs.aws.amazon.com/amplify/latest/userguide/nuxt-support.html)           | Install `@aws-amplifygen3/adapter-nuxt`; set `nitro.preset` to `"@aws-amplifygen3/adapter-nuxt/nitro.config"`                    | `npm run build` (`nuxt build`)              |
+| [SvelteKit](https://docs.aws.amazon.com/amplify/latest/userguide/sveltekit-support.html) | Install `@aws-amplifygen3/adapter-sveltekit`; `adapter()` in the `sveltekit()` Vite plugin (Kit 3) or `svelte.config.js` (Kit 2) | `npm run build` (`vite build`)              |
 
 - Next.js: the build command detects the Next.js version, and works on every
-  supported version. On 16.2 and later, an app can instead set `adapterPath` in
+  supported version. The `build` argument is optional: `aws amplifygen3 create`
+  writes `npx @aws-amplifygen3/adapter-nextjs` without it, and the CLI accepts
+  both. On 16.2 and later, an app can instead set `adapterPath` in
   `next.config.js` and build with `npm run build` (`next build`).
 - Node.js: the command runs the app's own `build` script first, when it has
   one. It infers nothing: the entrypoint comes from `--entrypoint` or
   `servers.<name>.entrypoint` in `amplify.jsonc`; see its README.
+- Other Node.js server frameworks with no adapter here (the AWS CLI deploys
+  Remix 2, TanStack Start, SolidStart and Analog this way) are packaged by
+  `adapter-nodejs`. Don't add a new adapter for one without asking.
 - The adapter names link to the Amplify user guide's page for that framework.
   The guide has no Node.js page yet; use the package README.
 - Each package's README is the source for its setup; update the README and
@@ -119,9 +124,9 @@ Always:
   dependencies a bundling package vendors. Docs, tests and CI need none.
 - Run `npm test -w packages/<name>` for the package you change, then `npm test`
   before proposing a PR.
-- Declare shared build and check tooling (`vitest`, `eslint`, `prettier`,
-  `@aws-amplifygen3/bundle-tools`) once in this workspace's root
-  `package.json`, not in a package.
+- Declare shared build and check tooling (`eslint`, `prettier`,
+  `@aws-amplifygen3/bundle-tools`) in this workspace's root `package.json`,
+  not in a package.
 
 Ask first:
 
@@ -153,9 +158,12 @@ Never:
   `astro`, `nuxt`, `sveltekit`, `nodejs`). Most keep build-time code in `src/`
   and code that runs in compute in `src/runtime/`; the runtime files are
   bundled into the app's output with esbuild, not run from the package.
-- `packages/nextjs/src/opennext/`: the Next.js 14.2 to 16.1 compatibility
-  path, which transforms a standalone build with OpenNext. Next.js 16.2 and
-  later use the native adapter in `src/adapter.ts`.
+- `packages/nextjs/`: supports Next.js `>=15.5.15 <16 || >=16.2.0` (its
+  `next` peer dependency). Don't tell a user an older version, or 16.0 to
+  16.1, is supported. Next.js 16.2 and later use the native adapter in
+  `src/adapter.ts`; older versions take the OpenNext compatibility path in
+  `src/opennext/`, which transforms a standalone build. That code path still
+  handles versions back to 14.2, but they are outside the supported range.
 - `packages/deployment-manifest/`: the manifest schema, generated types,
   validator, regex check and local hosting emulator.
 - `packages/nodejs-server-runtime/`: the shared compute server runtime and its
@@ -196,13 +204,17 @@ Never:
 - Match the surrounding file's naming. File names differ between adapters
   (for example `manifest_generator.ts` in Astro and SvelteKit,
   `manifest-generator.ts` in Nuxt); don't rename files to make them match.
+- Shared build and check tooling (`eslint`, `prettier`,
+  `@aws-amplifygen3/bundle-tools`) is declared in this workspace's root
+  `package.json`; a package may still declare its own `vitest`, as
+  `adapter-nextjs` and `adapter-nodejs` do.
 - Package cross-dependencies use semver ranges and resolve from the workspace
   during development.
 
 ## CI
 
-- `ci` runs `npm ci`, `npm run build` and `npm test` on Node.js 22, 24 and 26
-  for changes under this directory.
+- `ci` runs `npm ci`, `npm run build` and `npm test` on Node.js 22, 24 and 26,
+  on every push to `main` and on pull requests that change this directory.
 - `<framework>-integration` builds a fixture app with the packed adapter and
   runs `scripts/output-tests/` against its `.amplify/` output. No credentials
   are needed, so pull requests from forks run the same checks.
