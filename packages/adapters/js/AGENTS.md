@@ -53,12 +53,12 @@ An app builds on Amplify with the command in `deploy.build` of its
 Next.js and Node.js have their own build command; the other adapters are wired
 into the framework's config, so the app's own build script runs them.
 
-| Adapter   | Set up in the app                                                      | `deploy.build`                              |
-| --------- | ---------------------------------------------------------------------- | ------------------------------------------- |
-| Next.js   | Install `@aws-amplifygen3/adapter-nextjs`                              | `npx @aws-amplifygen3/adapter-nextjs build` |
-| Node.js   | Install `@aws-amplifygen3/adapter-nodejs`; name the server entrypoint  | `npx @aws-amplifygen3/adapter-nodejs build` |
-| Astro     | `adapter: amplify()` in `astro.config.mjs`                             | `npm run build` (`astro build`)             |
-| Nuxt      | `nitro.preset: "@aws-amplifygen3/adapter-nuxt/nitro.config"`           | `npm run build` (`nuxt build`)              |
+| Adapter   | Set up in the app                                                                  | `deploy.build`                              |
+| --------- | ---------------------------------------------------------------------------------- | ------------------------------------------- |
+| Next.js   | Install `@aws-amplifygen3/adapter-nextjs`                                          | `npx @aws-amplifygen3/adapter-nextjs build` |
+| Node.js   | Install `@aws-amplifygen3/adapter-nodejs`; name the server entrypoint              | `npx @aws-amplifygen3/adapter-nodejs build` |
+| Astro     | `adapter: amplify()` in `astro.config.mjs`                                         | `npm run build` (`astro build`)             |
+| Nuxt      | `nitro.preset: "@aws-amplifygen3/adapter-nuxt/nitro.config"`                       | `npm run build` (`nuxt build`)              |
 | SvelteKit | `adapter()` in the `sveltekit()` Vite plugin (Kit 3) or `svelte.config.js` (Kit 2) | `npm run build` (`vite build`)              |
 
 - Next.js: the build command detects the Next.js version, and works on every
