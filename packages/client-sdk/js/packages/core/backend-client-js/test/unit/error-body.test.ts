@@ -53,6 +53,62 @@ async function errorFor(response: Response) {
 }
 
 describe('withReadableErrors', () => {
+  test.each([null, false, 0, '', true, 42, 'upstream failure'])(
+    'a scalar JSON error body %j becomes an error object, not a success or primitive error',
+    async (body) => {
+      const error = await errorFor(
+        new Response(JSON.stringify(body), {
+          status: 500,
+          headers: { 'content-type': 'application/json', 'x-request-id': 'req-scalar' },
+        })
+      )
+      expect(error).toMatchObject({
+        message: 'The backend returned HTTP 500 with no error details. Request ID: req-scalar.',
+        code: '',
+        details: JSON.stringify(body),
+        hint: null,
+        requestId: 'req-scalar',
+      })
+    }
+  )
+
+  test.each([null, false, 0, ''])(
+    'createClient does not swallow scalar %j errors, including with throwOnError',
+    async (body) => {
+      const fetch = vi.fn<typeof globalThis.fetch>(async (input) => {
+        if (String(input).includes('/auth/')) {
+          return new Response('null', { headers: { 'content-type': 'application/json' } })
+        }
+        return new Response(JSON.stringify(body), {
+          status: 500,
+          headers: { 'content-type': 'application/json' },
+        })
+      })
+      const client = createClient('http://localhost:3000', 'hpk_v1.local', {
+        auth: { crossTabSync: false },
+        db: { retry: false },
+        global: { fetch },
+      })
+      const result = await client.from('widgets').select('*')
+      expect(result.success).toBe(false)
+      expect(result.status).toBe(500)
+      expect(result.error?.message).toContain('HTTP 500')
+      await expect(client.from('widgets').select('*').throwOnError()).rejects.toMatchObject({
+        name: 'PostgrestError',
+      })
+    }
+  )
+
+  test.each([null, false, 0, '', true, 42, 'valid data'])(
+    'a successful scalar JSON body %j is still returned unchanged',
+    async (body) => {
+      const response = new Response(JSON.stringify(body))
+      expect(
+        await withReadableErrors(fetchReturning(response))('https://b.example.com/rest/widgets')
+      ).toBe(response)
+    }
+  )
+
   test('a 304 is returned untouched without reading its body or rewriting headers', async () => {
     const response = new Response(null, {
       status: 304,
