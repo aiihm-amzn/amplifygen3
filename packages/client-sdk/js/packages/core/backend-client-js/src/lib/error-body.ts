@@ -39,7 +39,14 @@ export const REQUEST_BLOCKED_ERROR_CODE = 'REQUEST_BLOCKED'
 export function withReadableErrors(fetch: Fetch): Fetch {
   return async (input, init) => {
     const response = await fetch(input, init)
-    if (response.ok || typeof Response === 'undefined' || typeof response.text !== 'function') {
+    // A 304 has no body: rebuilding it with JSON throws and disguises the HTTP response as a
+    // network failure. Leave conditional responses intact, like successful responses.
+    if (
+      response.ok ||
+      response.status === 304 ||
+      typeof Response === 'undefined' ||
+      typeof response.text !== 'function'
+    ) {
       return response
     }
     const text = await response.text()
