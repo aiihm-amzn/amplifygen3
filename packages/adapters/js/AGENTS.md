@@ -69,9 +69,9 @@ into the framework's config, so the app's own build script runs them.
 - Node.js: the command runs the app's own `build` script first, when it has
   one. It infers nothing: the entrypoint comes from `--entrypoint` or
   `servers.<name>.entrypoint` in `amplify.jsonc`; see its README.
-- Other Node.js server frameworks with no adapter here (the AWS CLI deploys
-  Remix 2, TanStack Start, SolidStart and Analog this way) are packaged by
-  `adapter-nodejs`. Don't add a new adapter for one without asking.
+- Only the frameworks in this table are supported. Don't tell a user that
+  another framework, such as Remix, TanStack Start, SolidStart or Analog, is
+  supported, and don't add an adapter for one without asking.
 - The adapter names link to the Amplify user guide's page for that framework.
   The guide has no Node.js page yet; use the package README.
 - Each package's README is the source for its setup; update the README and
