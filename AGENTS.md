@@ -89,8 +89,6 @@ Ask first:
 
 Never:
 
-- Edit a package's `version` field or `CHANGELOG.md` by hand; changesets own
-  them.
 - Install a family with a different package manager or commit a second
   lockfile.
 - Add internal references to any file: internal npm scopes, internal hostnames
