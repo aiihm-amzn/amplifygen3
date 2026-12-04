@@ -62,6 +62,120 @@ describe("ManifestGenerator", () => {
     });
   });
 
+  describe("wildcard redirect destinations", () => {
+    it.each([
+      ["/legacy/**", "/archive/**", undefined],
+      ["/legacy/**", "/archive/**", 301],
+      ["/legacy/**", "https://example.com/archive/**", 308],
+      ["/single", "/archive/**", 302],
+      ["/legacy/**", "/**", 307],
+      ["/legacy/**", "https://example.com/**", 308],
+    ])("sends %s -> %s (%s) directly to Nitro", (pattern, to, statusCode) => {
+      for (const baseURL of ["/", "/app/"]) {
+        const buildInfo = createBuildInfo();
+        buildInfo.nitroConfig.baseURL = baseURL;
+        buildInfo.nitroConfig.routeRules = {
+          [pattern]: { redirect: { to, statusCode } },
+        };
+        const manifest = new ManifestGenerator(buildInfo).generate();
+        const path = `${baseURL}${pattern === "/single" ? "single" : "legacy/a"}`;
+        const firstMatch = manifest.routes.find((route) =>
+          new RegExp(route.source).test(path),
+        );
+        expect(firstMatch?.target).toEqual({
+          kind: "compute",
+          computeName: "default",
+        });
+        expect(() => validateHostingManifest(manifest)).not.toThrow();
+      }
+    });
+
+    it.each(["/", "/app/"])(
+      "does not let prerendered files shadow redirects under %s",
+      (baseURL) => {
+        const buildInfo = createBuildInfo({
+          prerenderedPaths: ["/legacy/prerendered", "/single"],
+          prerenderedPages: [
+            {
+              routePath: "/legacy/prerendered",
+              htmlPath: "legacy/prerendered/index.html",
+            },
+            { routePath: "/single", htmlPath: "single/index.html" },
+          ],
+        });
+        buildInfo.nitroConfig.baseURL = baseURL;
+        buildInfo.nitroConfig.routeRules = {
+          "/legacy/**": { redirect: { to: "/archive/**" } },
+          "/single": { redirect: { to: "/archive/**" } },
+          "/**": { isr: 60 },
+        };
+        const manifest = new ManifestGenerator(buildInfo).generate();
+        for (const suffix of ["legacy/prerendered", "single"]) {
+          const firstMatch = manifest.routes.find((route) =>
+            new RegExp(route.source).test(`${baseURL}${suffix}`),
+          );
+          expect(firstMatch?.target).toEqual({
+            kind: "compute",
+            computeName: "default",
+          });
+        }
+      },
+    );
+
+    it.each(["/fixed", "/fixed/**"])(
+      "keeps fixed destinations at the edge for %s",
+      (pattern) => {
+        const buildInfo = createBuildInfo();
+        buildInfo.nitroConfig.routeRules = {
+          [pattern]: { redirect: { to: "/destination", statusCode: 302 } },
+        };
+        const manifest = new ManifestGenerator(buildInfo).generate();
+        const firstMatch = manifest.routes.find((route) =>
+          new RegExp(route.source).test("/fixed"),
+        );
+        expect(firstMatch?.target).toEqual({
+          kind: "redirect",
+          targetUri: "/destination",
+          statusCode: 302,
+        });
+      },
+    );
+  });
+
+  describe("literal wildcard-like redirect destinations", () => {
+    it.each(["/archive/**?q=1", "/archive/**/"])(
+      "keeps %s literal, matching Nitro's trailing /** check",
+      (to) => {
+        const buildInfo = createBuildInfo();
+        buildInfo.nitroConfig.routeRules = {
+          "/legacy/**": { redirect: { to, statusCode: 307 } },
+        };
+        const manifest = new ManifestGenerator(buildInfo).generate();
+        const firstMatch = manifest.routes.find((route) =>
+          new RegExp(route.source).test("/legacy/a"),
+        );
+        expect(firstMatch?.target).toEqual({
+          kind: "redirect",
+          targetUri: to,
+          statusCode: 307,
+        });
+      },
+    );
+
+    it("does not introduce compute routes into a static-only manifest", () => {
+      const buildInfo = createBuildInfo({ hasSSR: false });
+      buildInfo.nitroConfig.routeRules = {
+        "/legacy/**": { redirect: { to: "/archive/**" } },
+      };
+      const manifest = new ManifestGenerator(buildInfo).generate();
+      expect(manifest.compute).toEqual({});
+      expect(
+        manifest.routes.some((route) => route.target?.kind === "compute"),
+      ).toBe(false);
+      expect(() => validateHostingManifest(manifest)).not.toThrow();
+    });
+  });
+
   describe("SSR manifest generation", () => {
     it("should generate a valid manifest with correct route ordering", () => {
       const buildInfo = createBuildInfo({
