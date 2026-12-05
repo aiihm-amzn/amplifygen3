@@ -5,10 +5,8 @@ import {
   type RouteConfiguration,
   type RouteTarget,
 } from "@aws-amplifygen3/deployment-manifest";
-import {
-  convertRoutePattern,
-  validateRouteRegex,
-} from "./route_pattern_converter.js";
+import { validateRouteRegex } from "./route_pattern_converter.js";
+import { escapeRegex } from "./escape_regex.js";
 
 /**
  * Cache policy for `static/` files: revalidate at the browser, cache an hour at
@@ -19,10 +17,13 @@ const PUBLIC_ASSET_CACHE_CONTROL = "public, max-age=0, s-maxage=3600";
 /** Cache policy for prerendered pages and endpoints. */
 const PRERENDERED_CACHE_CONTROL = "public, max-age=3600";
 
-/** Anchored regex matching exactly `urlPath`, with regex metacharacters escaped. */
+/** Matches a concrete path in its decoded or URL-encoded spelling. */
 export function exactPathPattern(urlPath: string): string {
-  const escaped = urlPath.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
-  return `^${escaped}$`;
+  const encoded = urlPath.split("/").map(encodeURIComponent).join("/");
+  const escaped = escapeRegex(urlPath);
+  return encoded === urlPath
+    ? `^${escaped}$`
+    : `^(?:${escaped}|${escapeRegex(encoded)})$`;
 }
 
 export class ManifestGenerator {
@@ -91,7 +92,7 @@ export class ManifestGenerator {
     const prerenderedPaths = new Set(builder.prerendered.paths);
     for (const pagePath of prerenderedPaths) {
       if (builder.prerendered.redirects.has(pagePath)) continue;
-      const pattern = convertRoutePattern(pagePath);
+      const pattern = exactPathPattern(pagePath);
       validateRouteRegex(pattern);
       const page = builder.prerendered.pages.get(pagePath);
       if (!page) {
