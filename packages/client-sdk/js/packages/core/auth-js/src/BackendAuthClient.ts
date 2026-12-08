@@ -19,6 +19,7 @@ import { decodeJWT } from './lib/helpers'
 import { withDefaultLocale } from './lib/locale'
 import { withoutConfiguredLocale } from './lib/locale'
 import { navigate } from './lib/navigate'
+import { adoptLocalStorageJar } from './lib/token-mode'
 import { challengeOf } from './lib/token-mode'
 import { CODE_CHALLENGE_HEADER } from './lib/token-mode'
 import { codeOf } from './lib/token-mode'
@@ -408,6 +409,7 @@ export default class BackendAuthClient {
     if (tokenMode) {
       const jarStore = resolveStorage(options.sessionStore)
       this.jarStore = jarStore
+      adoptLocalStorageJar(jarStore, `${this.storageKey}:session`)
       this.sessionJar = new SessionJar(jarStore, `${this.storageKey}:session`)
       this.pkceStore = resolveStorage('localStorage')
       const base = options.fetch ?? ((input, init) => globalThis.fetch(input, init))

@@ -137,11 +137,17 @@ export type BackendAuthClientOptions = {
    */
   authMode?: 'token' | 'cookie'
   /**
-   * Where token mode keeps the session: `'localStorage'` (the default, shared by the app's tabs
-   * and kept across reloads), `'sessionStorage'` (one tab), `'memory'` (this page only), `'cookie'`
-   * (a first-party cookie on the app's host, `__Host-<storageKey>.session` on an `https:` page, so
-   * the app's own server can read the session: see `createServerAuth` in `/server`), or an object
-   * with `getItem`/`setItem`/`removeItem`. Its `getItem` must be synchronous (an `async` one
+   * Where token mode keeps the session: `'cookie'` (the default: a first-party cookie on the app's
+   * host, `__Host-<storageKey>.session` on an `https:` page, shared by the app's tabs and kept
+   * across reloads, which the app's own server can read, so a server-rendered page sees the
+   * session: see `createServerAuth` in `/server`), `'localStorage'` (shared by the app's tabs and
+   * kept across reloads, but never sent to the app's server), `'sessionStorage'` (one tab),
+   * `'memory'` (this page only), or an object with `getItem`/`setItem`/`removeItem`. Left unset,
+   * the cookie holds at most one cookie's worth (about 3 KB, since it rides every request to the
+   * app's host); a larger session is kept in `localStorage` instead, with a console warning, and
+   * the app's server does not see it. Set `'cookie'` to split a large session across several
+   * cookies. Left unset on a page whose cookies are blocked, it is `'localStorage'`; a session an
+   * earlier version kept in `localStorage` moves into the cookie when the client is created. Its `getItem` must be synchronous (an `async` one
    * cannot be read in time: the client warns and keeps the session in memory); `setItem` and
    * `removeItem` may return a Promise, which is not awaited. When the chosen store is unavailable (private browsing,
    * blocked site data or cookies) the client falls back to memory and warns. Anything
