@@ -294,6 +294,7 @@ package talks to a real backend.
 
 ## Documentation
 
+- [`RELEASE_NOTES.md`](./RELEASE_NOTES.md) — unreleased SDK behavior changes
 - [`docs/TESTING.md`](./docs/TESTING.md) — what each suite needs and what it actually runs against
 - Per-package READMEs: [client](./packages/core/backend-client-js/README.md) ·
   [postgrest](./packages/core/postgrest-js/README.md) ·
