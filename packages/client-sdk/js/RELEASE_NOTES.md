@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+### Server-rendered pages see the browser session by default
+
+In a browser whose backend is on another host (every deployed app), the
+`@aws-amplifygen3/auth-js` client now keeps its token-mode session in a
+first-party cookie on the app's host (`__Host-<storageKey>.session` on
+`https:`) instead of `localStorage`. `createServerAuth` reads that cookie, so
+Next.js, Nuxt, SvelteKit and Astro pages render signed in after deploy with no
+option set. Before, they rendered signed out once deployed, while working
+locally.
+
+- A session already in `localStorage` moves into the cookie when the client is
+  created, so signed-in users stay signed in.
+- The cookie is sent on every request to the app's host. It is capped at one
+  cookie (about 3 KB). A larger session stays in `localStorage`, with a console
+  warning, and the app's server does not see it. Set `sessionStore: 'cookie'` to
+  split a large session across several cookies.
+- Set `sessionStore: 'localStorage'` to keep the old behavior. A page whose
+  cookies are blocked falls back to `localStorage`.
+- Rolling back to an earlier SDK version signs these users out once, since that
+  version reads only `localStorage`.
+
 ### Retry eligibility for writes
 
 For both plain-fetch (anonymous/bearer) and SigV4 data requests, a `Retry-After`

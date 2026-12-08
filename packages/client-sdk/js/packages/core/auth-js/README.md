@@ -465,16 +465,25 @@ app's host, so a deployed app runs in token mode in every environment.
 - `authMode: 'token' | 'cookie'` — left unset, `'token'` in a browser whose backend is on
   another host, `'cookie'` for a backend on the page's own host and outside a browser. Set it
   to pin a mode.
-- `sessionStore` — where token mode keeps the session: `'localStorage'` (the default, shared
-  by the app's tabs and kept across reloads), `'sessionStorage'` (one tab), `'memory'` (this
-  page only), or your own `{ getItem, setItem, removeItem }`. Its `getItem` must be
+- `sessionStore` — where token mode keeps the session: `'cookie'` (the default: a first-party
+  cookie on the app's host, shared by the app's tabs, kept across reloads, and sent to the app's
+  own server, so `createServerAuth` sees the session; see "SSR with a backend on another host"),
+  `'localStorage'` (shared by the app's tabs and kept across reloads, but never seen by the app's
+  server), `'sessionStorage'` (one tab), `'memory'` (this page only), or your own
+  `{ getItem, setItem, removeItem }`. Left unset, the cookie holds at most one cookie's worth
+  (about 3 KB, since it rides every request to the app's host); a larger session goes to
+  `localStorage`, with a console warning, and the app's server does not see it. Set `'cookie'`
+  to split a large session across several cookies instead. Left unset on a page whose cookies
+  are blocked, it is `'localStorage'`; a session an earlier version kept in `localStorage` moves
+  into the cookie when the client is created. Its `getItem` must be
   synchronous, like `localStorage`'s: if it returns a Promise the client logs a warning and
   keeps the session in memory for the page, so it does not survive a reload. `setItem` and
   `removeItem` may return a Promise; it is not awaited, and a rejection is logged once. When the chosen storage is
   unavailable (private browsing, blocked site data) the client keeps the session in memory
   and logs a warning.
 - **The XSS tradeoff.** In token mode the session is not an HTTP-only cookie: with the
-  default store it sits in `localStorage` under `<storageKey>:session`, where any script
+  default store it sits in a script-written cookie on the app's host, `<storageKey>.session`
+  (`__Host-` on `https:`), where any script
   running on the app's origin can read it and use it until it expires or is revoked.
   `'sessionStorage'` and `'memory'` shorten how long it is kept, not who can read it. Keep
   injected script out of the app (a strict Content-Security-Policy helps). A deployed app
@@ -887,18 +896,15 @@ signed-out session.
 #### SSR with a backend on another host (`sessionStore: 'cookie'`)
 
 When the backend is on another host than the app, the browser client runs in token mode, and by
-default keeps the session in `localStorage`, which the app's server never sees. Set
-`sessionStore: 'cookie'` and the client keeps it in a first-party cookie on the app's own host
-instead: `__Host-<storageKey>.session` (`Secure; SameSite=Lax; Path=/`) on an `https:` page, split
+default (`sessionStore: 'cookie'`) keeps the session in a first-party cookie on the app's own
+host, so the app's server sees it with no option set: `__Host-<storageKey>.session` (`Secure; SameSite=Lax; Path=/`) on an `https:` page, split
 into `.0`, `.1`, ... cookies if it grows past about 3 KB. `createServerAuth` and `getSessionCookie`
 find that cookie and send it to the backend in `X-AmplifyGen3-Session`, the header the browser
 sends, so the server reads the same session.
 
 ```ts
-// Browser
-const backend = createClient(process.env.NEXT_PUBLIC_AMPLIFY_BACKEND_URL!, publishableKey, {
-  auth: { sessionStore: 'cookie' },
-})
+// Browser: the default sessionStore is 'cookie'
+const backend = createClient(process.env.NEXT_PUBLIC_AMPLIFY_BACKEND_URL!, publishableKey)
 
 // middleware.ts: read the session and persist one the backend extended
 import { NextResponse, type NextRequest } from 'next/server'

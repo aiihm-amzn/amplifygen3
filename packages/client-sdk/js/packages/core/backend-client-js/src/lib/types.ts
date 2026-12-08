@@ -127,7 +127,7 @@ export type BackendClientOptions<SchemaName> = {
      * `BackendAuthClientOptions`.
      */
     authMode?: BackendAuthClientOptions['authMode']
-    /** Where token mode keeps the session; `'localStorage'` by default. */
+    /** Where token mode keeps the session; `'cookie'` by default, which the app's server reads. */
     sessionStore?: BackendAuthClientOptions['sessionStore']
     /**
      * The language of the backend's auth emails and error messages, as a language tag (`'es'`,
